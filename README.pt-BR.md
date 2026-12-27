@@ -1,0 +1,165 @@
+<div align="center">
+
+<img src=".github/logo.svg" alt="Logo do Sem Curtos para Android" width="120" height="120">
+
+# Sem Curtos para Android
+
+**Sai do Reels e do Shorts assim que eles abrem. Conversas, stories e vídeos normais continuam funcionando.**<br>
+Um app Android para Instagram, YouTube, Brave e Chrome, sem permissão de internet.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/sem-curtos-android?style=flat&logo=github&color=3b82f6)](https://github.com/obrenoalvim/sem-curtos-android/stargazers)
+[![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#instalar)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java/com/semcurtos)
+
+[English](README.md) · **Português**
+
+[O que faz](#o-que-faz) · [Instalar](#instalar) · [Manter ligado](#manter-ligado) · [Se parar](#se-parar-de-funcionar) · [Como funciona](#como-funciona) · [Limites](#limites) · [Perguntas frequentes](#perguntas-frequentes)
+
+</div>
+
+---
+
+O app não altera o Instagram nem o YouTube. Ele percebe que uma tela de vídeo curto abriu e sai dela por você.
+
+## O que faz
+
+| Você abre | O app |
+|---|---|
+| A aba Reels do Instagram | Vai para o Início do Instagram |
+| Um Reels pelo Explorar, por mensagem ou por link | Volta |
+| Shorts no YouTube | Volta |
+| Endereço de Shorts, Reels, TikTok ou Kwai no Brave ou no Chrome | Volta |
+| O app do TikTok ou do Kwai | Vai para a tela inicial do celular |
+
+## Instalar
+
+Ainda não há um APK pronto. Você compila o app no computador e manda para o celular pelo cabo USB. Precisa do JDK 17 e do Android SDK (plataforma 37).
+
+### 1. Prepare o celular
+
+1. Abra **Configurações > Sobre o telefone** e toque 7 vezes no número da versão. Em Xiaomi, Redmi e POCO, toque em **Versão do OS**.
+2. Abra as **Opções do desenvolvedor** e ligue **Depuração USB**.
+3. Em Xiaomi, Redmi e POCO, ligue também **Instalar via USB** na mesma tela.
+4. Conecte o cabo e aceite no celular o aviso "Permitir depuração USB?".
+
+### 2. Compile e instale
+
+```bash
+git clone https://github.com/obrenoalvim/sem-curtos-android
+cd sem-curtos-android
+./gradlew :app:installDebug
+```
+
+O Gradle acha o SDK pela variável `ANDROID_HOME` ou por um arquivo `local.properties` com `sdk.dir=/caminho/do/sdk`.
+
+Deixe o celular desbloqueado. Os Xiaomi pedem para você confirmar a instalação e cancelam em poucos segundos. Se aparecer `INSTALL_FAILED_USER_RESTRICTED`, rode o comando de novo e aceite o aviso.
+
+### 3. Ligue a acessibilidade
+
+O app não faz nada até você fazer isto. O Android só deixa dar essa permissão à mão.
+
+1. Abra o **Sem Curtos** no celular. Ele mostra **Bloqueio desligado**.
+2. Toque em **Abrir acessibilidade**.
+3. Entre em **Apps baixados** e escolha **Sem Curtos**.
+4. Ligue a chave e aceite o aviso.
+5. Volte para o app. Agora ele mostra **Bloqueio ligado**.
+
+O Android mostra um aviso amplo, sobre controle total do aparelho, igual para qualquer serviço de acessibilidade. Este app usa a permissão para achar a tela de vídeo curto, ler a barra de endereço do navegador e voltar.
+
+**A chave está apagada ou o Android diz "Configuração restrita"?** As versões recentes bloqueiam essa permissão em apps instalados fora da loja. Abra **Configurações > Apps > Sem Curtos**, toque no menu de três pontos, escolha **Permitir configurações restritas** e repita os passos acima.
+
+### 4. Confira se funciona
+
+Abra a aba Reels do Instagram. Você deve cair no Início. Depois abra o Shorts no YouTube, que deve fechar.
+
+Agora pode desligar a depuração USB e a **Instalar via USB**. O app não precisa delas para rodar.
+
+## Manter ligado
+
+Alguns celulares matam o serviço para poupar bateria ou quando você limpa os apps recentes. Em Xiaomi, Redmi e POCO com HyperOS, faça estas três coisas:
+
+1. **Início automático:** abra **Configurações > Apps > Sem Curtos** e ligue **Início automático**.
+2. **Bateria:** na mesma tela, abra a economia de bateria e escolha **Sem restrições**.
+3. **Cadeado:** abra o app, vá para os apps recentes, segure o cartão do Sem Curtos e toque no cadeado.
+
+Em outras marcas, procure as configurações de bateria do app e tire as restrições.
+
+## Se parar de funcionar
+
+A chave da acessibilidade pode continuar ligada com o serviço morto. Aconteceu no meu celular depois de limpar os apps recentes.
+
+1. Abra **Configurações > Acessibilidade > Apps baixados > Sem Curtos**.
+2. **Desligue** a chave, espere 2 segundos e **ligue** de novo.
+3. Repasse a parte [Manter ligado](#manter-ligado), porque uma daquelas opções pode estar desligada.
+
+Com um computador por perto, este comando mostra o estado real:
+
+```bash
+adb shell dumpsys accessibility | grep -E "Bound services|Crashed services"
+```
+
+O Sem Curtos precisa aparecer em `Bound services`. Se estiver em `Crashed services`, desligue e ligue a chave.
+
+Se o serviço está em `Bound services` e o Reels ou o Shorts continua abrindo, o Instagram ou o YouTube mudou as telas. Abra uma issue com a versão do app.
+
+**O app do banco reclamou da acessibilidade?** Desligue a chave enquanto usa o banco e ligue depois.
+
+## Como funciona
+
+Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Brave e Chrome, e de nenhum outro app.
+
+- **Instagram:** procura o elemento `clips_viewer_view_pager`. Na aba Reels, toca no Início; fora dela, volta.
+- **YouTube:** procura o elemento `reel_recycler`.
+- **Brave e Chrome:** lê a barra de endereço e compara com os padrões de `Enderecos.kt`.
+
+## Limites
+
+- Testei por USB em um celular, um POCO X7 Pro com Android 15: Shorts no YouTube e no Brave, e um Reels aberto por link no Instagram. Chrome, TikTok e Kwai não foram testados.
+- Reels no meio do feed do Instagram continuam aparecendo.
+- O vídeo curto pode aparecer por um instante antes de o app sair dele.
+- O Instagram e o YouTube podem trocar o nome desses elementos em uma atualização. O comando `adb shell dumpsys activity com.instagram.android` mostra os nomes atuais.
+
+## Testes
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+O teste confere quais endereços contam como vídeo curto. Para ver cada vez que o app age, rode `adb logcat -s SemCurtos`.
+
+---
+
+## Perguntas frequentes
+
+**Ele pode mandar o que está na minha tela para alguém?**
+O app não tem permissão de internet. Ele não guarda nada e registra só o nome do app de onde saiu.
+
+**Ele altera o Instagram ou mexe na minha conta?**
+Não. Ele usa a mesma ação de voltar que você usaria.
+
+**Precisa de root?**
+Não.
+
+## Mais ferramentas do mesmo autor
+
+- [**sem-curtos**](https://github.com/obrenoalvim/sem-curtos): a extensão para Chrome e Brave, que também esconde os vídeos curtos do feed.
+- [**smartPomodoro**](https://github.com/obrenoalvim/smartPomodoro): um Pomodoro que percebe quando você está trabalhando.
+
+## Como contribuir
+
+Achou um bug ou teve uma ideia? Abra uma issue ou um PR. Veja o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) e o [changelog](CHANGELOG.md).
+
+## Licença
+
+[MIT](LICENSE)
+
+---
+
+<div align="center">
+
+Se ele devolveu uma noite sua, uma ⭐ ajuda outras pessoas a encontrar o projeto.
+
+<sub>**Topics:** android · kotlin · jetpack-compose · accessibility-service · youtube-shorts · instagram-reels · block-shorts · block-reels · digital-wellbeing · focus · productivity</sub>
+
+</div>

@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-27
+
+### Added
+- Accessibility service that leaves Reels on Instagram and Shorts on YouTube.
+- Same for Shorts, Reels, TikTok and Kwai addresses opened in Brave or Chrome.
+- Returns to the home screen when TikTok or Kwai opens.
+- Status screen with a shortcut to the accessibility settings.

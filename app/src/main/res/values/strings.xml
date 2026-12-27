@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Sem Curtos</string>
+    <string name="descricao_servico">Sai do Reels e do Shorts quando eles abrem. Age no Instagram, YouTube, TikTok, Kwai, Brave e Chrome. Nada do que aparece na tela sai do celular.</string>
+    <string name="ligado">Bloqueio ligado</string>
+    <string name="desligado">Bloqueio desligado</string>
+    <string name="explica_ligado">Reels e Shorts fecham sozinhos. TikTok e Kwai voltam para a tela inicial.</string>
+    <string name="explica_desligado">Abra a acessibilidade, entre em Apps baixados e ligue o Sem Curtos.</string>
+    <string name="abrir">Abrir acessibilidade</string>
+</resources>
