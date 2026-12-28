@@ -28,6 +28,7 @@ O app não altera o Instagram nem o YouTube. Ele percebe que uma tela de vídeo 
 |---|---|
 | A aba Reels do Instagram | Vai para o Início do Instagram |
 | Um Reels pelo Explorar, por mensagem ou por link | Volta |
+| A prévia de um vídeo, segurando o dedo nele no Explorar | Fecha a prévia |
 | Shorts no YouTube | Volta |
 | Endereço de Shorts, Reels, TikTok ou Kwai no Brave ou no Chrome | Volta |
 | O app do TikTok ou do Kwai | Vai para a tela inicial do celular |
@@ -109,7 +110,7 @@ Se o serviço está em `Bound services` e o Reels ou o Shorts continua abrindo, 
 
 Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Brave e Chrome, e de nenhum outro app.
 
-- **Instagram:** procura o elemento `clips_viewer_view_pager`. Na aba Reels, toca no Início; fora dela, volta.
+- **Instagram:** procura o elemento `clips_viewer_view_pager`. Na aba Reels, toca no Início; fora dela, volta. Na prévia do Explorar, procura o `peek_container`.
 - **YouTube:** procura o elemento `reel_recycler`.
 - **Brave e Chrome:** lê a barra de endereço e compara com os padrões de `Enderecos.kt`.
 

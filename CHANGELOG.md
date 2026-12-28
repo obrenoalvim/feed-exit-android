@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Closes the video preview that opens when you press and hold a video in Instagram Explore.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

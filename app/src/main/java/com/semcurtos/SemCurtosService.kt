@@ -17,7 +17,11 @@ class SemCurtosService : AccessibilityService() {
         if (SystemClock.uptimeMillis() - ultimaSaida < ESPERA_ENTRE_SAIDAS_MS) return
         val tela = rootInActiveWindow ?: return
         val saiu = when (tela.packageName?.toString()) {
-            INSTAGRAM -> tela.mostra("$INSTAGRAM:id/clips_viewer_view_pager") && sairDoReels(tela)
+            INSTAGRAM -> when {
+                tela.mostra("$INSTAGRAM:id/clips_viewer_view_pager") -> sairDoReels(tela)
+                tela.mostra("$INSTAGRAM:id/context_menu_options_list") -> previaDeVideo() && performGlobalAction(GLOBAL_ACTION_BACK)
+                else -> false
+            }
             YOUTUBE -> tela.mostra("$YOUTUBE:id/reel_recycler") && performGlobalAction(GLOBAL_ACTION_BACK)
             in NAVEGADORES -> tela.abriuEnderecoCurto() && performGlobalAction(GLOBAL_ACTION_BACK)
             in APPS_SO_DE_CURTOS -> performGlobalAction(GLOBAL_ACTION_HOME)
@@ -36,6 +40,10 @@ class SemCurtosService : AccessibilityService() {
         if (naAbaReels && inicio?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
         return performGlobalAction(GLOBAL_ACTION_BACK)
     }
+
+    private fun previaDeVideo() = windows
+        .firstNotNullOfOrNull { it.root?.visivel("$INSTAGRAM:id/peek_container") }
+        ?.mostra("$INSTAGRAM:id/row_feed_photo_imageview") == false
 
     private fun AccessibilityNodeInfo.visivel(id: String) =
         findAccessibilityNodeInfosByViewId(id).firstOrNull { it.isVisibleToUser }
