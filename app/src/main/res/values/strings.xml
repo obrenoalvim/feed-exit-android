@@ -11,4 +11,21 @@
     <string name="explica_so_conversas">O Instagram abre nas conversas. Início, Explorar e perfil ficam fechados.</string>
     <string name="conversas">Liberar vídeos das conversas</string>
     <string name="explica_conversas">Deixa assistir aos vídeos que mandam para você no Instagram.</string>
+    <string name="limite">Limite por dia</string>
+    <string name="explica_limite">Tempo de vídeo curto permitido antes de fechar.</string>
+    <string name="usado_hoje">Usado hoje: %1$d de %2$d min.</string>
+    <string name="sem_limite">Nada</string>
+    <string name="minutos">%1$d min</string>
+    <string name="bancos">Apps de banco</string>
+    <string name="explica_bancos">Alguns bancos não abrem com o Feed Exit ligado. Ele se desliga quando você abre um dos apps escolhidos.</string>
+    <string name="escolher">Escolher apps</string>
+    <string name="escolha_bancos">Desligar para estes apps</string>
+    <string name="pausar_e_abrir">Pausar e abrir %1$s</string>
+    <string name="voltar">Voltar</string>
+    <string name="pausado">Pausado para o banco</string>
+    <string name="explica_pausado">O Feed Exit está desligado. Religue quando sair do banco.</string>
+    <string name="religar">Religar</string>
+    <string name="canal_pausa">Pausa para o banco</string>
+    <string name="aviso_volta_sozinho">Ele se religa em cerca de 5 minutos.</string>
+    <string name="aviso_religue">Toque para religar quando sair do banco.</string>
 </resources>
