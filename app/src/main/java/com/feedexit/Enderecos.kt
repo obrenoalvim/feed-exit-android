@@ -1,4 +1,4 @@
-package com.semcurtos
+package com.feedexit
 
 private val CAMINHOS_CURTOS = listOf(
     Regex("""(.+\.)?youtube\.com/(.+/)?shorts([/?].*)?"""),

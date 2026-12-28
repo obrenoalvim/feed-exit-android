@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "sem-curtos"
+rootProject.name = "feed-exit"
 include(":app")

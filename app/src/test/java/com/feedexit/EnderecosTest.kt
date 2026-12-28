@@ -1,4 +1,4 @@
-package com.semcurtos
+package com.feedexit
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

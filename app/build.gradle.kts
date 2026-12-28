@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.semcurtos"
+    namespace = "com.feedexit"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.semcurtos"
+        applicationId = "com.feedexit"
         minSdk = 31
         targetSdk = 35
         versionCode = 1

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src=".github/logo.svg" alt="Sem Curtos for Android logo" width="120" height="120">
+<img src=".github/logo.svg" alt="Feed Exit for Android logo" width="120" height="120">
 
-# Sem Curtos for Android
+# Feed Exit for Android
 
 **Leaves Reels and Shorts the moment they open. Chats, stories and regular videos keep working.**<br>
 An Android app for Instagram, YouTube, Brave and Chrome, with no internet permission.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/sem-curtos-android?style=flat&logo=github&color=3b82f6)](https://github.com/obrenoalvim/sem-curtos-android/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/feed-exit-android?style=flat&logo=github&color=3b82f6)](https://github.com/obrenoalvim/feed-exit-android/stargazers)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#install)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java/com/semcurtos)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java/com/feedexit)
 
 **English** · [Português](README.pt-BR.md)
 
@@ -20,7 +20,7 @@ An Android app for Instagram, YouTube, Brave and Chrome, with no internet permis
 
 ---
 
-"Sem curtos" is Portuguese for "no shorts". The app does not change Instagram or YouTube. It notices that a short-video screen opened and leaves it for you.
+The app does not change Instagram or YouTube. It notices that a short-video screen opened and leaves it for you.
 
 ## What it does
 
@@ -49,8 +49,8 @@ There is no ready-made APK yet, so you build the app on a computer and send it t
 ### 2. Build and install
 
 ```bash
-git clone https://github.com/obrenoalvim/sem-curtos-android
-cd sem-curtos-android
+git clone https://github.com/obrenoalvim/feed-exit-android
+cd feed-exit-android
 ./gradlew :app:installDebug
 ```
 
@@ -62,15 +62,15 @@ Keep the phone unlocked. Xiaomi phones ask you to confirm the install and cancel
 
 The app does nothing until you do this. Android only lets you grant this permission by hand.
 
-1. Open **Sem Curtos** on the phone. It shows **Bloqueio desligado** (blocking is off).
+1. Open **Feed Exit** on the phone. It shows **Bloqueio desligado** (blocking is off).
 2. Tap **Abrir acessibilidade**.
-3. Open **Downloaded apps** and choose **Sem Curtos**.
+3. Open **Downloaded apps** and choose **Feed Exit**.
 4. Turn the switch on and accept the warning.
 5. Go back to the app. It now shows **Bloqueio ligado** (blocking is on).
 
 Android shows a broad warning about full control of the device, the same one for each accessibility service. This app uses the permission to find the short-video screen, read the browser address bar and go back.
 
-**The switch is greyed out, or Android says "Restricted setting"?** Recent versions block this permission for apps installed outside the store. Open **Settings > Apps > Sem Curtos**, tap the three-dot menu, choose **Allow restricted settings** and repeat the steps above.
+**The switch is greyed out, or Android says "Restricted setting"?** Recent versions block this permission for apps installed outside the store. Open **Settings > Apps > Feed Exit**, tap the three-dot menu, choose **Allow restricted settings** and repeat the steps above.
 
 ### 4. Check that it works
 
@@ -82,9 +82,9 @@ You can turn USB debugging and **Install via USB** off now. The app does not nee
 
 Some phones kill the service to save battery or when you clear recent apps. On Xiaomi, Redmi and POCO phones with HyperOS, do these three things:
 
-1. **Autostart:** open **Settings > Apps > Sem Curtos** and turn on **Autostart**.
+1. **Autostart:** open **Settings > Apps > Feed Exit** and turn on **Autostart**.
 2. **Battery:** on the same screen, open the battery saver and choose **No restrictions**.
-3. **Lock:** open the app, go to recent apps, hold the Sem Curtos card and tap the padlock.
+3. **Lock:** open the app, go to recent apps, hold the Feed Exit card and tap the padlock.
 
 On other brands, look for the battery settings of the app and remove the restrictions.
 
@@ -92,7 +92,7 @@ On other brands, look for the battery settings of the app and remove the restric
 
 The accessibility switch can stay on while the service is dead. That happened on my phone after I cleared recent apps.
 
-1. Open **Settings > Accessibility > Downloaded apps > Sem Curtos**.
+1. Open **Settings > Accessibility > Downloaded apps > Feed Exit**.
 2. Turn the switch **off**, wait 2 seconds and turn it **on** again.
 3. Go through [Keep it running](#keep-it-running) again, since one of those settings may be off.
 
@@ -102,7 +102,7 @@ With a computer at hand, this command shows the real state:
 adb shell dumpsys accessibility | grep -E "Bound services|Crashed services"
 ```
 
-Sem Curtos should be listed in `Bound services`. If it is in `Crashed services`, turn the switch off and on.
+Feed Exit should be listed in `Bound services`. If it is in `Crashed services`, turn the switch off and on.
 
 If the service is bound and Reels or Shorts still open, Instagram or YouTube changed its screens. Open an issue with the version of the app.
 
@@ -129,7 +129,7 @@ An accessibility service receives screen changes from Instagram, YouTube, TikTok
 ./gradlew :app:testDebugUnitTest
 ```
 
-The test checks which addresses count as short videos. To see each time the app acts, run `adb logcat -s SemCurtos`.
+The test checks which addresses count as short videos. To see each time the app acts, run `adb logcat -s FeedExit`.
 
 ---
 
@@ -146,7 +146,7 @@ No.
 
 ## More tools by the same author
 
-- [**sem-curtos**](https://github.com/obrenoalvim/sem-curtos): the Chrome and Brave extension, which also hides short videos from the feed.
+- [**feed-exit**](https://github.com/obrenoalvim/feed-exit): the Chrome and Brave extension, which also hides short videos from the feed.
 - [**smartPomodoro**](https://github.com/obrenoalvim/smartPomodoro): a Pomodoro timer that notices when you are working.
 
 ## Contributing

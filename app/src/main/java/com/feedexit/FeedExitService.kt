@@ -1,4 +1,4 @@
-package com.semcurtos
+package com.feedexit
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
@@ -29,7 +29,7 @@ var Context.soConversas: Boolean
 var servicoLigado by mutableStateOf(false)
     private set
 
-class SemCurtosService : AccessibilityService() {
+class FeedExitService : AccessibilityService() {
     private var ultimaSaida = 0L
 
     override fun onServiceConnected() {
@@ -57,7 +57,7 @@ class SemCurtosService : AccessibilityService() {
         }
         if (!saiu) return
         ultimaSaida = SystemClock.uptimeMillis()
-        Log.i("SemCurtos", "saiu de ${tela.packageName}")
+        Log.i("FeedExit", "saiu de ${tela.packageName}")
     }
 
     override fun onInterrupt() = Unit

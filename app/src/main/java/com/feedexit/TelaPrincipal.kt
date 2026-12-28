@@ -1,4 +1,4 @@
-package com.semcurtos
+package com.feedexit
 
 import android.content.Intent
 import android.os.Bundle

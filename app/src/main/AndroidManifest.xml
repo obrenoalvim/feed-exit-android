@@ -15,7 +15,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".SemCurtosService"
+            android:name=".FeedExitService"
             android:exported="true"
             android:label="@string/nome"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

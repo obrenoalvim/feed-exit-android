@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src=".github/logo.svg" alt="Logo do Sem Curtos para Android" width="120" height="120">
+<img src=".github/logo.svg" alt="Logo do Feed Exit para Android" width="120" height="120">
 
-# Sem Curtos para Android
+# Feed Exit para Android
 
 **Sai do Reels e do Shorts assim que eles abrem. Conversas, stories e vídeos normais continuam funcionando.**<br>
 Um app Android para Instagram, YouTube, Brave e Chrome, sem permissão de internet.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/sem-curtos-android?style=flat&logo=github&color=3b82f6)](https://github.com/obrenoalvim/sem-curtos-android/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/feed-exit-android?style=flat&logo=github&color=3b82f6)](https://github.com/obrenoalvim/feed-exit-android/stargazers)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#instalar)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java/com/semcurtos)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java/com/feedexit)
 
 [English](README.md) · **Português**
 
@@ -49,8 +49,8 @@ Ainda não há um APK pronto. Você compila o app no computador e manda para o c
 ### 2. Compile e instale
 
 ```bash
-git clone https://github.com/obrenoalvim/sem-curtos-android
-cd sem-curtos-android
+git clone https://github.com/obrenoalvim/feed-exit-android
+cd feed-exit-android
 ./gradlew :app:installDebug
 ```
 
@@ -62,15 +62,15 @@ Deixe o celular desbloqueado. Os Xiaomi pedem para você confirmar a instalaçã
 
 O app não faz nada até você fazer isto. O Android só deixa dar essa permissão à mão.
 
-1. Abra o **Sem Curtos** no celular. Ele mostra **Bloqueio desligado**.
+1. Abra o **Feed Exit** no celular. Ele mostra **Bloqueio desligado**.
 2. Toque em **Abrir acessibilidade**.
-3. Entre em **Apps baixados** e escolha **Sem Curtos**.
+3. Entre em **Apps baixados** e escolha **Feed Exit**.
 4. Ligue a chave e aceite o aviso.
 5. Volte para o app. Agora ele mostra **Bloqueio ligado**.
 
 O Android mostra um aviso amplo, sobre controle total do aparelho, igual para qualquer serviço de acessibilidade. Este app usa a permissão para achar a tela de vídeo curto, ler a barra de endereço do navegador e voltar.
 
-**A chave está apagada ou o Android diz "Configuração restrita"?** As versões recentes bloqueiam essa permissão em apps instalados fora da loja. Abra **Configurações > Apps > Sem Curtos**, toque no menu de três pontos, escolha **Permitir configurações restritas** e repita os passos acima.
+**A chave está apagada ou o Android diz "Configuração restrita"?** As versões recentes bloqueiam essa permissão em apps instalados fora da loja. Abra **Configurações > Apps > Feed Exit**, toque no menu de três pontos, escolha **Permitir configurações restritas** e repita os passos acima.
 
 ### 4. Confira se funciona
 
@@ -82,9 +82,9 @@ Agora pode desligar a depuração USB e a **Instalar via USB**. O app não preci
 
 Alguns celulares matam o serviço para poupar bateria ou quando você limpa os apps recentes. Em Xiaomi, Redmi e POCO com HyperOS, faça estas três coisas:
 
-1. **Início automático:** abra **Configurações > Apps > Sem Curtos** e ligue **Início automático**.
+1. **Início automático:** abra **Configurações > Apps > Feed Exit** e ligue **Início automático**.
 2. **Bateria:** na mesma tela, abra a economia de bateria e escolha **Sem restrições**.
-3. **Cadeado:** abra o app, vá para os apps recentes, segure o cartão do Sem Curtos e toque no cadeado.
+3. **Cadeado:** abra o app, vá para os apps recentes, segure o cartão do Feed Exit e toque no cadeado.
 
 Em outras marcas, procure as configurações de bateria do app e tire as restrições.
 
@@ -92,7 +92,7 @@ Em outras marcas, procure as configurações de bateria do app e tire as restri�
 
 A chave da acessibilidade pode continuar ligada com o serviço morto. Aconteceu no meu celular depois de limpar os apps recentes.
 
-1. Abra **Configurações > Acessibilidade > Apps baixados > Sem Curtos**.
+1. Abra **Configurações > Acessibilidade > Apps baixados > Feed Exit**.
 2. **Desligue** a chave, espere 2 segundos e **ligue** de novo.
 3. Repasse a parte [Manter ligado](#manter-ligado), porque uma daquelas opções pode estar desligada.
 
@@ -102,7 +102,7 @@ Com um computador por perto, este comando mostra o estado real:
 adb shell dumpsys accessibility | grep -E "Bound services|Crashed services"
 ```
 
-O Sem Curtos precisa aparecer em `Bound services`. Se estiver em `Crashed services`, desligue e ligue a chave.
+O Feed Exit precisa aparecer em `Bound services`. Se estiver em `Crashed services`, desligue e ligue a chave.
 
 Se o serviço está em `Bound services` e o Reels ou o Shorts continua abrindo, o Instagram ou o YouTube mudou as telas. Abra uma issue com a versão do app.
 
@@ -129,7 +129,7 @@ Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube,
 ./gradlew :app:testDebugUnitTest
 ```
 
-O teste confere quais endereços contam como vídeo curto. Para ver cada vez que o app age, rode `adb logcat -s SemCurtos`.
+O teste confere quais endereços contam como vídeo curto. Para ver cada vez que o app age, rode `adb logcat -s FeedExit`.
 
 ---
 
@@ -146,7 +146,7 @@ Não.
 
 ## Mais ferramentas do mesmo autor
 
-- [**sem-curtos**](https://github.com/obrenoalvim/sem-curtos): a extensão para Chrome e Brave, que também esconde os vídeos curtos do feed.
+- [**feed-exit**](https://github.com/obrenoalvim/feed-exit): a extensão para Chrome e Brave, que também esconde os vídeos curtos do feed.
 - [**smartPomodoro**](https://github.com/obrenoalvim/smartPomodoro): um Pomodoro que percebe quando você está trabalhando.
 
 ## Como contribuir
