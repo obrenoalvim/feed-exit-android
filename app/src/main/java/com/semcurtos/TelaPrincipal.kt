@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,11 +35,13 @@ import androidx.compose.ui.unit.dp
 
 class TelaPrincipal : ComponentActivity() {
     private var conversas by mutableStateOf(true)
+    private var apenasConversas by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         conversas = liberarConversas
+        apenasConversas = soConversas
         setContent {
             val cores = if (isSystemInDarkTheme()) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
             MaterialTheme(colorScheme = cores) {
@@ -48,6 +51,11 @@ class TelaPrincipal : ComponentActivity() {
                     mudarConversas = {
                         conversas = it
                         liberarConversas = it
+                    },
+                    apenasConversas = apenasConversas,
+                    mudarApenasConversas = {
+                        apenasConversas = it
+                        soConversas = it
                     },
                     abrirAcessibilidade = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                 )
@@ -61,6 +69,8 @@ private fun Estado(
     ligado: Boolean,
     conversas: Boolean,
     mudarConversas: (Boolean) -> Unit,
+    apenasConversas: Boolean,
+    mudarApenasConversas: (Boolean) -> Unit,
     abrirAcessibilidade: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize()) {
@@ -79,20 +89,26 @@ private fun Estado(
                 textAlign = TextAlign.Center,
             )
             Button(onClick = abrirAcessibilidade) { Text(stringResource(R.string.abrir)) }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(conversas, role = Role.Switch, onValueChange = mudarConversas)
-                    .padding(vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.conversas), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.explica_conversas), style = MaterialTheme.typography.bodyMedium)
-                }
-                Switch(checked = conversas, onCheckedChange = null)
-            }
+            Opcao(R.string.so_conversas, R.string.explica_so_conversas, apenasConversas, mudarApenasConversas)
+            Opcao(R.string.conversas, R.string.explica_conversas, conversas, mudarConversas)
         }
+    }
+}
+
+@Composable
+private fun Opcao(@StringRes titulo: Int, @StringRes explicacao: Int, ligada: Boolean, mudar: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(ligada, role = Role.Switch, onValueChange = mudar)
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(titulo), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(explicacao), style = MaterialTheme.typography.bodyMedium)
+        }
+        Switch(checked = ligada, onCheckedChange = null)
     }
 }

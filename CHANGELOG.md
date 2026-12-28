@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Closes the video preview that opens when you press and hold a video in Instagram Explore.
+- Chats-only switch for Instagram: it opens on your chats and leaves the other tabs. Off by default.
 
 ### Changed
 - Videos opened from an Instagram chat stay open. A switch in the app turns this off.
