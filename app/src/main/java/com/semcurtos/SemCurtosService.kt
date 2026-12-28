@@ -6,6 +6,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 private const val INSTAGRAM = "com.instagram.android"
 private const val YOUTUBE = "com.google.android.youtube"
@@ -18,8 +21,20 @@ var Context.liberarConversas: Boolean
     get() = preferencias.getBoolean(LIBERAR_CONVERSAS, true)
     set(valor) = preferencias.edit().putBoolean(LIBERAR_CONVERSAS, valor).apply()
 
+var servicoLigado by mutableStateOf(false)
+    private set
+
 class SemCurtosService : AccessibilityService() {
     private var ultimaSaida = 0L
+
+    override fun onServiceConnected() {
+        servicoLigado = true
+    }
+
+    override fun onDestroy() {
+        servicoLigado = false
+        super.onDestroy()
+    }
 
     override fun onAccessibilityEvent(evento: AccessibilityEvent) {
         if (SystemClock.uptimeMillis() - ultimaSaida < ESPERA_ENTRE_SAIDAS_MS) return

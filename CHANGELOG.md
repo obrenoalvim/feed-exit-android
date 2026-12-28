@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Videos opened from an Instagram chat stay open. A switch in the app turns this off.
 
+### Fixed
+- The status screen now follows the service itself, so it no longer shows the wrong state.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

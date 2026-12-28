@@ -1,10 +1,8 @@
 package com.semcurtos
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -35,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 class TelaPrincipal : ComponentActivity() {
-    private var ligado by mutableStateOf(false)
     private var conversas by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +43,7 @@ class TelaPrincipal : ComponentActivity() {
             val cores = if (isSystemInDarkTheme()) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
             MaterialTheme(colorScheme = cores) {
                 Estado(
-                    ligado = ligado,
+                    ligado = servicoLigado,
                     conversas = conversas,
                     mudarConversas = {
                         conversas = it
@@ -56,13 +53,6 @@ class TelaPrincipal : ComponentActivity() {
                 )
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        ligado = getSystemService(AccessibilityManager::class.java)
-            .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            .any { it.resolveInfo.serviceInfo.packageName == packageName }
     }
 }
 
