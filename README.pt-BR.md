@@ -32,33 +32,22 @@ O app não altera o Instagram nem o YouTube. Ele percebe que uma tela de vídeo 
 | A prévia de um vídeo, segurando o dedo nele no Explorar | Fecha a prévia |
 | Início, Explorar ou perfil do Instagram, com **Só conversas no Instagram** ligado | Vai para as conversas |
 | Shorts no YouTube | Volta |
+| Vídeo curto com **Limite por dia** ligado | Deixa ver até o tempo acabar e depois fecha |
+| Um app de banco que você escolheu | Se desliga para o banco abrir |
 | Endereço de Shorts, Reels, TikTok ou Kwai no Brave ou no Chrome | Volta |
 | O app do TikTok ou do Kwai | Vai para a tela inicial do celular |
 
 ## Instalar
 
-Ainda não há um APK pronto. Você compila o app no computador e manda para o celular pelo cabo USB. Precisa do JDK 17 e do Android SDK (plataforma 37).
+### 1. Instale o APK
 
-### 1. Prepare o celular
+1. No celular, baixe o arquivo `.apk` da [última versão](https://github.com/obrenoalvim/feed-exit-android/releases/latest).
+2. Abra o arquivo. Na primeira vez, o Android pede para você permitir instalações pelo navegador.
+3. Aceite o aviso sobre app de fora da loja e toque em **Instalar**.
 
-1. Abra **Configurações > Sobre o telefone** e toque 7 vezes no número da versão. Em Xiaomi, Redmi e POCO, toque em **Versão do OS**.
-2. Abra as **Opções do desenvolvedor** e ligue **Depuração USB**.
-3. Em Xiaomi, Redmi e POCO, ligue também **Instalar via USB** na mesma tela.
-4. Conecte o cabo e aceite no celular o aviso "Permitir depuração USB?".
+**Já tem uma versão que você compilou?** Desinstale antes, porque o Android só atualiza um app assinado com a mesma chave. Você vai precisar refazer as suas opções.
 
-### 2. Compile e instale
-
-```bash
-git clone https://github.com/obrenoalvim/feed-exit-android
-cd feed-exit-android
-./gradlew :app:installDebug
-```
-
-O Gradle acha o SDK pela variável `ANDROID_HOME` ou por um arquivo `local.properties` com `sdk.dir=/caminho/do/sdk`.
-
-Deixe o celular desbloqueado. Os Xiaomi pedem para você confirmar a instalação e cancelam em poucos segundos. Se aparecer `INSTALL_FAILED_USER_RESTRICTED`, rode o comando de novo e aceite o aviso.
-
-### 3. Ligue a acessibilidade
+### 2. Ligue a acessibilidade
 
 O app não faz nada até você fazer isto. O Android só deixa dar essa permissão à mão.
 
@@ -72,11 +61,9 @@ O Android mostra um aviso amplo, sobre controle total do aparelho, igual para qu
 
 **A chave está apagada ou o Android diz "Configuração restrita"?** As versões recentes bloqueiam essa permissão em apps instalados fora da loja. Abra **Configurações > Apps > Feed Exit**, toque no menu de três pontos, escolha **Permitir configurações restritas** e repita os passos acima.
 
-### 4. Confira se funciona
+### 3. Confira se funciona
 
 Abra a aba Reels do Instagram. Você deve cair no Início. Depois abra o Shorts no YouTube, que deve fechar.
-
-Agora pode desligar a depuração USB e a **Instalar via USB**. O app não precisa delas para rodar.
 
 ## Manter ligado
 
@@ -106,11 +93,19 @@ O Feed Exit precisa aparecer em `Bound services`. Se estiver em `Crashed service
 
 Se o serviço está em `Bound services` e o Reels ou o Shorts continua abrindo, o Instagram ou o YouTube mudou as telas. Abra uma issue com a versão do app.
 
-**O app do banco reclamou da acessibilidade?** Desligue a chave enquanto usa o banco e ligue depois.
+**O app do banco reclamou da acessibilidade?** Em **Apps de banco**, escolha o app. O Feed Exit se desliga quando ele abre e deixa uma notificação para você religar. Se o banco reclamar mesmo assim, abra pelo botão **Pausar e abrir**, que desliga antes.
+
+Para ele se religar sozinho depois de uns 5 minutos, dê esta permissão uma vez pelo computador. Ela também permite mudar outras configurações do sistema; o app só a usa para se religar.
+
+```bash
+adb shell pm grant com.feedexit android.permission.WRITE_SECURE_SETTINGS
+```
+
+No HyperOS, o comando só funciona com **Depuração USB (configurações de segurança)** ligada.
 
 ## Como funciona
 
-Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Brave e Chrome, e de nenhum outro app.
+Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Brave e Chrome. Se você escolher apps de banco, recebe também o aviso de que eles abriram e se desliga sem ler a tela.
 
 - **Instagram:** procura o elemento `clips_viewer_view_pager`. Na aba Reels, toca no Início; fora dela, volta. Se o vídeo mostra quem mandou (`sender_username_or_fullname`), ele veio de uma conversa e fica aberto enquanto a opção do app estiver ligada. Na prévia do Explorar, procura o `peek_container`. Com **Só conversas no Instagram** ligado, toca em `direct_tab` quando outra aba está aberta.
 - **YouTube:** procura o elemento `reel_recycler`.
@@ -122,6 +117,31 @@ Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube,
 - Reels no meio do feed do Instagram continuam aparecendo.
 - O vídeo curto pode aparecer por um instante antes de o app sair dele.
 - O Instagram e o YouTube podem trocar o nome desses elementos em uma atualização. O comando `adb shell dumpsys activity com.instagram.android` mostra os nomes atuais.
+
+## Compilar por conta própria
+
+Você precisa do JDK 17, do Android SDK (plataforma 37) e de um cabo USB.
+
+### Prepare o celular
+
+1. Abra **Configurações > Sobre o telefone** e toque 7 vezes no número da versão. Em Xiaomi, Redmi e POCO, toque em **Versão do OS**.
+2. Abra as **Opções do desenvolvedor** e ligue **Depuração USB**.
+3. Em Xiaomi, Redmi e POCO, ligue também **Instalar via USB** na mesma tela.
+4. Conecte o cabo e aceite no celular o aviso "Permitir depuração USB?".
+
+### Compile e instale
+
+```bash
+git clone https://github.com/obrenoalvim/feed-exit-android
+cd feed-exit-android
+./gradlew :app:installDebug
+```
+
+O Gradle acha o SDK pela variável `ANDROID_HOME` ou por um arquivo `local.properties` com `sdk.dir=/caminho/do/sdk`.
+
+Deixe o celular desbloqueado. Os Xiaomi pedem para você confirmar a instalação e cancelam em poucos segundos. Se aparecer `INSTALL_FAILED_USER_RESTRICTED`, rode o comando de novo e aceite o aviso.
+
+Agora pode desligar a depuração USB e a **Instalar via USB**. O app não precisa delas para rodar.
 
 ## Testes
 
@@ -136,7 +156,7 @@ O teste confere quais endereços contam como vídeo curto. Para ver cada vez que
 ## Perguntas frequentes
 
 **Ele pode mandar o que está na minha tela para alguém?**
-O app não tem permissão de internet. Ele não guarda nada e registra só o nome do app de onde saiu.
+O app não tem permissão de internet. Ele guarda no celular só as suas opções, os apps de banco escolhidos e o tempo de vídeo curto do dia. No registro do sistema, anota o nome do app de onde saiu.
 
 **Ele altera o Instagram ou mexe na minha conta?**
 Não. Ele usa a mesma ação de voltar que você usaria.
