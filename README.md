@@ -27,7 +27,8 @@ An Android app for Instagram, YouTube, Brave and Chrome, with no internet permis
 | You open | The app |
 |---|---|
 | The Reels tab on Instagram | Goes to the Instagram home tab |
-| A Reel from Explore, a message or a link | Goes back |
+| A Reel from Explore or a link | Goes back |
+| A video someone sent you in an Instagram chat | Lets you watch it, unless you turn that off in the app |
 | The preview of a video you press and hold in Explore | Closes the preview |
 | Shorts on YouTube | Goes back |
 | A Shorts, Reels, TikTok or Kwai address in Brave or Chrome | Goes back |
@@ -110,7 +111,7 @@ If the service is bound and Reels or Shorts still open, Instagram or YouTube cha
 
 An accessibility service receives screen changes from Instagram, YouTube, TikTok, Kwai, Brave and Chrome, and from no other app.
 
-- **Instagram:** it looks for the view `clips_viewer_view_pager`. On the Reels tab it taps the home tab, elsewhere it goes back. For the Explore preview it looks for `peek_container`.
+- **Instagram:** it looks for the view `clips_viewer_view_pager`. On the Reels tab it taps the home tab, elsewhere it goes back. If the video shows who sent it (`sender_username_or_fullname`), it came from a chat and stays open while the switch in the app is on. For the Explore preview it looks for `peek_container`.
 - **YouTube:** it looks for the view `reel_recycler`.
 - **Brave and Chrome:** it reads the address bar and compares it with the patterns in `Enderecos.kt`.
 

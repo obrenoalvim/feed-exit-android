@@ -7,4 +7,6 @@
     <string name="explica_ligado">Reels e Shorts fecham sozinhos. TikTok e Kwai voltam para a tela inicial.</string>
     <string name="explica_desligado">Abra a acessibilidade, entre em Apps baixados e ligue o Sem Curtos.</string>
     <string name="abrir">Abrir acessibilidade</string>
+    <string name="conversas">Liberar vídeos das conversas</string>
+    <string name="explica_conversas">Deixa assistir aos vídeos que mandam para você no Instagram.</string>
 </resources>
