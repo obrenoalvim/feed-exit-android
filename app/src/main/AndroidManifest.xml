@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
@@ -15,7 +20,9 @@
         android:allowBackup="false"
         android:icon="@drawable/icone"
         android:label="@string/nome"
-        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+        android:localeConfig="@xml/idiomas"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight"
+        tools:targetApi="33">
         <activity
             android:name=".TelaPrincipal"
             android:exported="true"
@@ -28,6 +35,14 @@
         <receiver
             android:name=".VoltaDaPausa"
             android:exported="false" />
+        <service
+            android:name=".VigiaDoBanco"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Religa o bloqueio quando o app de banco fecha" />
+        </service>
         <service
             android:name=".FeedExitService"
             android:exported="true"

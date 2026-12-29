@@ -1,6 +1,10 @@
 package com.feedexit
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.GestureDescription.StrokeDescription
+import android.graphics.Path
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -8,39 +12,58 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import java.time.LocalDate
 
-private const val INSTAGRAM = "com.instagram.android"
+const val INSTAGRAM = "com.instagram.android"
 private const val YOUTUBE = "com.google.android.youtube"
 private const val ESPERA_ENTRE_SAIDAS_MS = 700L
 private const val INTERVALO_DO_RELOGIO_MS = 1_000L
+private const val INTERVALO_TELA_APAGADA_MS = 5_000L
+private const val INTERVALO_DA_TAMPA_MS = 250L
+private const val INTERVALO_ROLANDO_MS = 16L
+private const val DURACAO_DO_PULO_MS = 250L
+private const val FREADA_MS = 80L
 
 var servico by mutableStateOf<FeedExitService?>(null)
     private set
 
 class FeedExitService : AccessibilityService() {
     private val relogio = Handler(Looper.getMainLooper())
+    private val tampa by lazy { TampaDeVideos(this) }
+    private val cobrirDeNovo = Runnable(::cobrirVideos)
+    private val conferirDeNovo = Runnable(::conferirTela)
+    private var descendo: Boolean? = null
+    private var puladas = emptyList<Rect>()
     private var ultimaSaida = 0L
     private var vistoEm: Long? = null
+    private var appVisto: String? = null
 
     override fun onServiceConnected() {
         servico = this
         terminarPausa()
         observarBancos()
-        relogio.postDelayed({ if (rootInActiveWindow?.packageName?.toString() in bancos) pausarParaBanco() }, INTERVALO_DO_RELOGIO_MS)
+        relogio.postDelayed({ conferir(rootInActiveWindow?.packageName?.toString()) }, INTERVALO_DO_RELOGIO_MS)
     }
 
     override fun onDestroy() {
         relogio.removeCallbacksAndMessages(null)
+        tampa.tirar()
         servico = null
         super.onDestroy()
     }
 
     override fun onAccessibilityEvent(evento: AccessibilityEvent) {
-        if (evento.packageName?.toString() in bancos) pausarParaBanco() else conferirTela()
+        if (evento.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && evento.scrollDeltaY != 0) descendo = evento.scrollDeltaY > 0
+        conferir(evento.packageName?.toString())
+    }
+
+    private fun conferir(pacote: String?) {
+        if (pacote in bancos) return pausarParaBanco()
+        conferirTela()
+        cobrirVideos()
     }
 
     override fun onInterrupt() = Unit
@@ -57,21 +80,96 @@ class FeedExitService : AccessibilityService() {
     }
 
     private fun conferirTela() {
-        relogio.removeCallbacksAndMessages(null)
-        if (!getSystemService(PowerManager::class.java).isInteractive) return
-        if (SystemClock.uptimeMillis() - ultimaSaida < ESPERA_ENTRE_SAIDAS_MS) return
-        val tela = rootInActiveWindow ?: return
-        val foiParaConversas = tela.packageName?.toString() == INSTAGRAM && soConversas && irParaConversas(tela)
-        val sair = if (foiParaConversas) null else saidaDoCurto(tela)
-        if (sair != null && aindaPodeVer()) {
-            relogio.postDelayed(::conferirTela, INTERVALO_DO_RELOGIO_MS)
+        relogio.removeCallbacks(conferirDeNovo)
+        if (!getSystemService(PowerManager::class.java).isInteractive) {
+            vistoEm = null
+            if (appVisto != null) relogio.postDelayed(conferirDeNovo, INTERVALO_TELA_APAGADA_MS)
             return
         }
-        vistoEm = null
-        if (!foiParaConversas && sair?.invoke() != true) return
+        val espera = ultimaSaida + ESPERA_ENTRE_SAIDAS_MS - SystemClock.uptimeMillis()
+        if (espera > 0) {
+            relogio.postDelayed(conferirDeNovo, espera)
+            return
+        }
+        val tela = rootInActiveWindow
+        val pacote = tela?.packageName?.toString()
+        val conversas = tela?.let(::conversasFechadas)
+        val miniatura = windows.firstOrNull { it.isInPictureInPictureMode }?.root
+        val limitado = pacote?.takeIf(::temLimite)?.takeIf { it != INSTAGRAM || conversas != null && !soConversas }
+            ?: miniatura?.packageName?.toString()?.takeIf(::temLimite)
+        if (limitado != null) contarTempo(limitado) else vistoEm = null
+        appVisto = limitado ?: appVisto?.takeIf { visto -> windows.any { it.root?.packageName?.toString() == visto } }
+        if (appVisto != null) relogio.postDelayed(conferirDeNovo, INTERVALO_DO_RELOGIO_MS)
+        miniatura?.takeIf { acabou(it.packageName?.toString()) }?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.id)
+        if (tela == null || !sairDaTela(tela, conversas)) return
         ultimaSaida = SystemClock.uptimeMillis()
-        Log.i("FeedExit", "saiu de ${tela.packageName}")
+        Log.i("FeedExit", "saiu de $pacote")
     }
+
+    private fun sairDaTela(tela: AccessibilityNodeInfo, conversas: AccessibilityNodeInfo?): Boolean {
+        val pacote = tela.packageName?.toString()
+        val acabou = acabou(pacote)
+        if (conversas != null && (soConversas || acabou) && conversas.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        if (acabou && pacote != INSTAGRAM) return fecharPorTempo(pacote)
+        return saidaDoCurto(tela)?.invoke() == true
+    }
+
+    private fun acabou(pacote: String?) = pacote != null && temLimite(pacote) && acabouOTempo(limiteDe(pacote), usoDeHoje(pacote))
+
+    private fun fecharPorTempo(pacote: String?): Boolean {
+        Toast.makeText(this, getString(R.string.tempo_acabou, pacote?.let(::nomeDoApp)), Toast.LENGTH_LONG).show()
+        return performGlobalAction(GLOBAL_ACTION_HOME)
+    }
+
+    private fun temLimite(pacote: String) = pacote in APPS_COM_LIMITE && limiteDe(pacote) > 0
+
+    private fun cobrirVideos() {
+        relogio.removeCallbacks(cobrirDeNovo)
+        val tela = rootInActiveWindow.takeIf { getSystemService(PowerManager::class.java).isInteractive }
+        val abas = tela?.let(::conversasFechadas)?.area()
+        val feed = abas?.let { Rect(0, topoDoFeed(tela), resources.displayMetrics.widthPixels, it.top) }
+        val videos = feed?.let { videosDoFeed(tela, it) }.orEmpty()
+        val mudou = tampa.cobrir(videos)
+        when {
+            feed == null -> descendo = null
+            mudou -> puladas = emptyList()
+            else -> pularVideo(feed, videos)
+        }
+        val instagramNaTela = tampa.visivel || windows.any { it.root?.packageName?.toString() == INSTAGRAM }
+        if (instagramNaTela) relogio.postDelayed(cobrirDeNovo, if (mudou) INTERVALO_ROLANDO_MS else INTERVALO_DA_TAMPA_MS)
+    }
+
+    private fun topoDoFeed(tela: AccessibilityNodeInfo) =
+        listOfNotNull(tela.visivel("$INSTAGRAM:id/main_feed_action_bar"), tela.visivel("$INSTAGRAM:id/overlay_stories_tray_container"))
+            .filter { it.refresh() && it.isVisibleToUser }
+            .maxOfOrNull { it.area().bottom } ?: 0
+
+    private fun videosDoFeed(tela: AccessibilityNodeInfo, feed: Rect) =
+        tela.findAccessibilityNodeInfosByViewId("$INSTAGRAM:id/video_container")
+            .filter { it.refresh() && it.isVisibleToUser }
+            .map { it.area() }
+            .filter { it.intersect(feed) }
+            .distinct()
+
+    private fun pularVideo(feed: Rect, videos: List<Rect>) {
+        val paraBaixo = descendo ?: return
+        val video = videos.maxByOrNull { it.height() } ?: return
+        if (video.height() < feed.height() / 2 || videos == puladas) return
+        puladas = videos
+        val x = video.exactCenterX()
+        val inicio = if (paraBaixo) feed.bottom - 1f else feed.top + 1f
+        val distancia = if (paraBaixo) video.bottom - feed.top else feed.bottom - video.top
+        val fim = if (paraBaixo) inicio - distancia else inicio + distancia
+        val arrasto = StrokeDescription(Path().apply { moveTo(x, inicio); lineTo(x, fim.coerceAtLeast(0f)) }, 0, DURACAO_DO_PULO_MS, true)
+        val freada = arrasto.continueStroke(Path().apply { moveTo(x, fim.coerceAtLeast(0f)) }, 0, FREADA_MS, false)
+        dispatchGesture(GestureDescription.Builder().addStroke(arrasto).build(), object : GestureResultCallback() {
+            override fun onCompleted(gesto: GestureDescription) {
+                dispatchGesture(GestureDescription.Builder().addStroke(freada).build(), null, null)
+            }
+        }, null)
+    }
+
+    private fun AccessibilityNodeInfo.area() = Rect().also(::getBoundsInScreen)
 
     private fun saidaDoCurto(tela: AccessibilityNodeInfo): (() -> Boolean)? {
         val voltar = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -90,16 +188,12 @@ class FeedExitService : AccessibilityService() {
         }
     }
 
-    private fun aindaPodeVer(): Boolean {
-        val limite = limiteMinutos
-        if (limite == 0) return false
+    private fun contarTempo(pacote: String) {
         val agora = SystemClock.uptimeMillis()
-        val passou = vistoEm?.let { agora - it } ?: 0
-        if (passou in 1 until INTERVALO_DO_RELOGIO_MS) return true
+        val passou = vistoEm?.takeIf { appVisto == pacote }?.let { agora - it } ?: 0
+        if (passou in 1 until INTERVALO_DO_RELOGIO_MS) return
         vistoEm = agora
-        val usoDeHoje = uso.em(LocalDate.now().toEpochDay()).mais(passou.coerceAtMost(2 * INTERVALO_DO_RELOGIO_MS))
-        uso = usoDeHoje
-        return usoDeHoje.cabeEm(limite)
+        guardarUso(pacote, usoDeHoje(pacote).mais(passou.coerceAtMost(2 * INTERVALO_DO_RELOGIO_MS)))
     }
 
     private fun sairDoReels(tela: AccessibilityNodeInfo): Boolean {
@@ -109,10 +203,8 @@ class FeedExitService : AccessibilityService() {
         return performGlobalAction(GLOBAL_ACTION_BACK)
     }
 
-    private fun irParaConversas(tela: AccessibilityNodeInfo): Boolean {
-        val conversas = tela.visivel("$INSTAGRAM:id/direct_tab") ?: return false
-        return !conversas.isSelected && conversas.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-    }
+    private fun conversasFechadas(tela: AccessibilityNodeInfo) =
+        tela.takeIf { it.packageName?.toString() == INSTAGRAM }?.visivel("$INSTAGRAM:id/direct_tab")?.takeUnless { it.isSelected }
 
     private fun videoDeConversaLiberado(tela: AccessibilityNodeInfo) =
         liberarConversas && tela.mostra("$INSTAGRAM:id/sender_username_or_fullname")
@@ -134,6 +226,7 @@ class FeedExitService : AccessibilityService() {
     companion object {
         private val NAVEGADORES = setOf("com.brave.browser", "com.android.chrome")
         private val APPS_SO_DE_CURTOS = setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.kwai.video")
+        val APPS_COM_LIMITE = listOf(INSTAGRAM, YOUTUBE) + NAVEGADORES
         val APPS_DE_VIDEO = NAVEGADORES + APPS_SO_DE_CURTOS + INSTAGRAM + YOUTUBE
     }
 }

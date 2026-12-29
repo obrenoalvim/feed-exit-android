@@ -2,60 +2,76 @@ package com.feedexit
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.LocaleManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-private val LIMITES = listOf(0, 5, 10, 15, 30)
+private val MINUTOS = listOf(0, 5, 10, 15, 30, 45, 60, 120)
+private val IDIOMAS = listOf("en" to "English", "pt" to "Português")
 
 class TelaPrincipal : ComponentActivity() {
     private var conversas by mutableStateOf(true)
     private var apenasConversas by mutableStateOf(false)
-    private var limite by mutableStateOf(0)
-    private var minutosUsados by mutableStateOf(0)
+    private var limites by mutableStateOf(emptyList<LimiteDoApp>())
     private var escolhidos by mutableStateOf(emptySet<String>())
     private var escolhendo by mutableStateOf(false)
     private var pausado by mutableStateOf(false)
@@ -66,20 +82,16 @@ class TelaPrincipal : ComponentActivity() {
         enableEdgeToEdge()
         conversas = liberarConversas
         apenasConversas = soConversas
-        limite = limiteMinutos
         escolhidos = bancos
         setContent {
-            val cores = if (isSystemInDarkTheme()) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-            MaterialTheme(colorScheme = cores) {
-                if (escolhendo) TelaDeBancos(escolhidos, ::mudarBancos) { escolhendo = false } else Inicio()
-            }
+            Tema { if (escolhendo) TelaDeBancos(escolhidos, ::mudarBancos) { escolhendo = false } else Inicio() }
         }
     }
 
     override fun onResume() {
         super.onResume()
         pausado = pausadoParaBanco
-        minutosUsados = (uso.em(LocalDate.now().toEpochDay()).ms / 60_000).toInt()
+        lerLimites()
     }
 
     private fun mudarBancos(novos: Set<String>) {
@@ -104,26 +116,38 @@ class TelaPrincipal : ComponentActivity() {
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
         .any { it.resolveInfo.serviceInfo.packageName == packageName }
 
+    private fun mudarSoConversas(ligado: Boolean) {
+        apenasConversas = ligado
+        soConversas = ligado
+    }
+
+    private fun mudarLiberarConversas(ligado: Boolean) {
+        conversas = ligado
+        liberarConversas = ligado
+    }
+
+    private fun lerLimites() {
+        limites = FeedExitService.APPS_COM_LIMITE.mapNotNull { pacote ->
+            nomeDoApp(pacote)?.let { LimiteDoApp(pacote, it, limiteDe(pacote), usoDeHoje(pacote)) }
+        }
+    }
+
     @Composable
     private fun Inicio() {
-        val ligado = servico != null
         Surface(Modifier.fillMaxSize()) {
             Column(
-                Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding().padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                Modifier.abaixoDoRelogio().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(32.dp),
             ) {
-                Estado(ligado)
-                Opcao(R.string.so_conversas, R.string.explica_so_conversas, apenasConversas) {
-                    apenasConversas = it
-                    soConversas = it
+                Estado(servico != null)
+                Limites()
+                Secao("Instagram") {
+                    Opcao(R.string.so_conversas, R.string.explica_so_conversas, apenasConversas, ::mudarSoConversas)
+                    Divisor()
+                    Opcao(R.string.conversas, R.string.explica_conversas, conversas, ::mudarLiberarConversas)
                 }
-                Opcao(R.string.conversas, R.string.explica_conversas, conversas) {
-                    conversas = it
-                    liberarConversas = it
-                }
-                Limite()
                 Bancos()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Idioma()
             }
         }
     }
@@ -135,65 +159,133 @@ class TelaPrincipal : ComponentActivity() {
             pausado -> R.string.pausado to R.string.explica_pausado
             else -> R.string.desligado to R.string.explica_desligado
         }
-        Text(stringResource(titulo), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(explicacao), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        if (!ligado && podeReligar) {
-            Button(onClick = ::religar) { Text(stringResource(R.string.religar)) }
-        } else {
-            Button(onClick = ::abrirAcessibilidade) { Text(stringResource(R.string.abrir)) }
+        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(28.dp), Marinho, Color.White) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Simbolo(ligado)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(titulo), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(explicacao), style = MaterialTheme.typography.bodyMedium, color = TextoNoMarinho)
+                    }
+                }
+                if (!ligado) {
+                    Button(
+                        onClick = { if (podeReligar) religar() else abrirAcessibilidade() },
+                        Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        colors = ButtonDefaults.buttonColors(Coral, Color(0xFF2B0C04)),
+                    ) { Text(stringResource(if (podeReligar) R.string.religar else R.string.abrir)) }
+                }
+            }
         }
     }
 
     @Composable
-    private fun Limite() {
-        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-            Titulo(R.string.limite, stringResource(R.string.explica_limite))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LIMITES.forEach { minutos ->
-                    FilterChip(
-                        selected = limite == minutos,
-                        onClick = {
-                            limite = minutos
-                            limiteMinutos = minutos
-                        },
-                        label = { Text(if (minutos == 0) stringResource(R.string.sem_limite) else stringResource(R.string.minutos, minutos)) },
-                    )
-                }
+    private fun Limites() {
+        var aberto by remember { mutableStateOf<LimiteDoApp?>(null) }
+        Secao(stringResource(R.string.limites), stringResource(R.string.explica_limites)) {
+            limites.forEachIndexed { posicao, app ->
+                if (posicao > 0) Divisor(recuo = true)
+                val semEfeito = app.pacote == INSTAGRAM && apenasConversas
+                Linha(
+                    app.nome,
+                    when {
+                        semEfeito -> stringResource(R.string.limite_so_conversas)
+                        app.limite == 0 -> stringResource(R.string.sem_limite)
+                        else -> stringResource(R.string.usado_hoje, app.minutosUsados, app.limite)
+                    },
+                    Modifier.clickable(enabled = !semEfeito, role = Role.Button) { aberto = app },
+                    inicio = { IconeDoApp(app.pacote) },
+                    embaixo = { if (app.limite > 0 && !semEfeito) Uso(app) },
+                    fim = { if (!semEfeito) Seta() },
+                )
             }
-            if (limite > 0) Text(stringResource(R.string.usado_hoje, minutosUsados, limite), style = MaterialTheme.typography.bodyMedium)
+        }
+        aberto?.let { app ->
+            Escolha(
+                stringResource(R.string.limite_do_app, app.nome),
+                stringResource(if (app.pacote == INSTAGRAM) R.string.limite_instagram else R.string.limite_outros),
+                MINUTOS.map { it to duracao(it) },
+                app.limite,
+                {
+                    mudarLimite(app.pacote, it)
+                    lerLimites()
+                },
+            ) { aberto = null }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Composable
+    private fun Idioma() {
+        val idiomas = getSystemService(LocaleManager::class.java)
+        val atual = idiomas.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.language.orEmpty()
+        val opcoes = listOf("" to stringResource(R.string.idioma_do_celular)) + IDIOMAS
+        var aberto by remember { mutableStateOf(false) }
+        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainer) {
+            Linha(stringResource(R.string.idioma), opcoes.toMap()[atual], Modifier.clickable(role = Role.Button) { aberto = true })
+        }
+        if (aberto) {
+            Escolha(stringResource(R.string.idioma), null, opcoes, atual, { idiomas.applicationLocales = LocaleList.forLanguageTags(it) }) { aberto = false }
         }
     }
 
     @Composable
     private fun Bancos() {
-        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Titulo(R.string.bancos, stringResource(R.string.explica_bancos))
-            escolhidos.forEach { pacote ->
-                val nome = nomeDoApp(pacote) ?: return@forEach
-                Button(onClick = { pausarEAbrir(pacote) }) { Text(stringResource(R.string.pausar_e_abrir, nome)) }
+        Secao(stringResource(R.string.bancos), stringResource(R.string.explica_bancos)) {
+            escolhidos.mapNotNull { pacote -> nomeDoApp(pacote)?.let { App(pacote, it) } }.sortedBy { it.nome.lowercase() }.forEach { (pacote, nome) ->
+                val abrir = stringResource(R.string.pausar_e_abrir, nome)
+                Linha(nome, null, inicio = { IconeDoApp(pacote) }) {
+                    TextButton(onClick = { pausarEAbrir(pacote) }, Modifier.semantics { contentDescription = abrir }) {
+                        Text(stringResource(R.string.pausar))
+                    }
+                }
+                Divisor(recuo = true)
             }
-            OutlinedButton(onClick = { escolhendo = true }) { Text(stringResource(R.string.escolher)) }
+            Linha(stringResource(R.string.escolher), null, Modifier.clickable(role = Role.Button) { escolhendo = true })
         }
     }
 }
 
-@Composable
-private fun Titulo(@StringRes titulo: Int, explicacao: String) {
-    Text(stringResource(titulo), style = MaterialTheme.typography.titleMedium)
-    Text(explicacao, style = MaterialTheme.typography.bodyMedium)
+private data class LimiteDoApp(val pacote: String, val nome: String, val limite: Int, val uso: Uso) {
+    val minutosUsados get() = (uso.ms / 60_000).toInt()
+    val parte get() = (uso.ms / (limite * 60_000f)).coerceAtMost(1f)
 }
 
 @Composable
-private fun Opcao(@StringRes titulo: Int, @StringRes explicacao: Int, ligada: Boolean, mudar: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(ligada, role = Role.Switch, onValueChange = mudar)
-            .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) { Titulo(titulo, stringResource(explicacao)) }
-        Switch(checked = ligada, onCheckedChange = null)
+private fun duracao(minutos: Int) =
+    if (minutos == 0) stringResource(R.string.sem_limite) else stringResource(R.string.minutos, minutos)
+
+@Composable
+private fun Uso(app: LimiteDoApp) = LinearProgressIndicator(
+    progress = { app.parte },
+    Modifier.fillMaxWidth().padding(top = 6.dp),
+    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    drawStopIndicator = {},
+)
+
+@Composable
+private fun Simbolo(ligado: Boolean) {
+    val risco by animateFloatAsState(if (ligado) 1f else 0f, tween(500), label = "risco")
+    Canvas(Modifier.size(width = 48.dp, height = 64.dp)) {
+        val traco = 3.dp.toPx()
+        drawRoundRect(
+            if (ligado) Color.White else TextoNoMarinho,
+            Offset(size.width * .15f, traco),
+            Size(size.width * .7f, size.height - 2 * traco),
+            CornerRadius(8.dp.toPx()),
+            style = Stroke(traco),
+        )
+        if (risco == 0f) return@Canvas
+        val inicio = Offset(2.dp.toPx(), size.height * .84f)
+        val fim = Offset(size.width - 2.dp.toPx(), size.height * .16f)
+        drawLine(Marinho, inicio, lerp(inicio, fim, risco), 4 * traco)
+        drawLine(Coral, inicio, lerp(inicio, fim, risco), 1.4f * traco, StrokeCap.Round)
     }
 }
+
+@Composable
+private fun Opcao(@StringRes titulo: Int, @StringRes explicacao: Int, ligada: Boolean, mudar: (Boolean) -> Unit) = Linha(
+    stringResource(titulo),
+    stringResource(explicacao),
+    Modifier.toggleable(ligada, role = Role.Switch, onValueChange = mudar),
+) { Switch(checked = ligada, onCheckedChange = null) }

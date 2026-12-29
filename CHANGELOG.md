@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Browser detection for more short-video sites: Facebook Reels tab, VK clips, OK.ru and Rumble shorts, ShareChat, Douyin, Kuaishou, Xiaohongshu, Snack Video and more.
+- Covers videos in the Instagram feed and scrolls to the next post when you stop on one.
+- English and Portuguese, with a language choice in the app on Android 13 or later.
+
+### Changed
+- New look: one status card, daily limits with app icons and usage bars on the first screen, and options in sheets.
+- With two permissions granted once over adb, the bank pause now ends about 10 seconds after you leave the bank, instead of after 5 minutes.
+- The daily limit is now set per app, for Instagram, YouTube, Brave and Chrome, and counts all the time you use the app. When it runs out, the app closes until tomorrow. On Instagram, chats stay open and do not count. A limit set in 0.2.0 has to be chosen again.
+
+### Fixed
+- Reels, Shorts, TikTok and Kwai always close. Before, they stayed open while the daily limit had time left.
+- YouTube search links with "shorts" in the query are no longer treated as Shorts.
+- Searching for a blocked site, such as www.tiktok.com on Google, no longer closes the results page.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

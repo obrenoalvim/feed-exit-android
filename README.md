@@ -30,9 +30,10 @@ The app does not change Instagram or YouTube. It notices that a short-video scre
 | A Reel from Explore or a link | Goes back |
 | A video someone sent you in an Instagram chat | Lets you watch it, unless you turn that off in the app |
 | The preview of a video you press and hold in Explore | Closes the preview |
-| Home, Explore or a profile on Instagram, with **Só conversas no Instagram** (chats only) turned on | Goes to your chats |
+| Home, Explore or a profile on Instagram, with **Chats only** turned on | Goes to your chats |
+| A video in the Instagram feed | Covers it and scrolls to the next post when you stop on it |
 | Shorts on YouTube | Goes back |
-| A short video with **Limite por dia** (daily limit) turned on | Lets you watch until the time runs out, then closes it |
+| Instagram, YouTube, Brave or Chrome after the time you set under **Daily limit** | Closes the app until tomorrow. On Instagram your chats stay open and do not use up time. Short videos stay blocked even with time left |
 | A bank app you chose | Turns itself off so the bank can open |
 | A Shorts, Reels, TikTok or Kwai address in Brave or Chrome | Goes back |
 | The TikTok or Kwai app | Goes to the home screen |
@@ -51,11 +52,11 @@ The app does not change Instagram or YouTube. It notices that a short-video scre
 
 The app does nothing until you do this. Android only lets you grant this permission by hand.
 
-1. Open **Feed Exit** on the phone. It shows **Bloqueio desligado** (blocking is off).
-2. Tap **Abrir acessibilidade**.
+1. Open **Feed Exit** on the phone. It shows **Blocking is off**.
+2. Tap **Open accessibility**.
 3. Open **Downloaded apps** and choose **Feed Exit**.
 4. Turn the switch on and accept the warning.
-5. Go back to the app. It now shows **Bloqueio ligado** (blocking is on).
+5. Go back to the app. It now shows **Blocking is on**.
 
 Android shows a broad warning about full control of the device, the same one for each accessibility service. This app uses the permission to find the short-video screen, read the browser address bar and go back.
 
@@ -64,6 +65,10 @@ Android shows a broad warning about full control of the device, the same one for
 ### 3. Check that it works
 
 Open the Reels tab on Instagram. You should land on the home tab. Then open Shorts on YouTube, which should close.
+
+## Language
+
+The app comes in English and Portuguese and follows the phone. On Android 13 or later you can choose another one under **Language** in the app.
 
 ## Keep it running
 
@@ -93,28 +98,29 @@ Feed Exit should be listed in `Bound services`. If it is in `Crashed services`, 
 
 If the service is bound and Reels or Shorts still open, Instagram or YouTube changed its screens. Open an issue with the version of the app.
 
-**A bank app complains about accessibility?** Under **Apps de banco** (bank apps), choose the app. Feed Exit turns itself off when it opens and leaves a notification so you can turn it back on. If the bank still complains, open it with the **Pausar e abrir** (pause and open) button, which turns the service off first.
+**A bank app complains about accessibility?** Under **Bank apps**, choose the app. Feed Exit turns itself off when it opens and leaves a notification so you can turn it back on. If the bank still complains, open it with the **Pause and open** button, which turns the service off first.
 
-To have it come back by itself after about 5 minutes, grant this permission once from a computer. It also allows changing other system settings; the app only uses it to turn itself back on.
+To have it come back by itself about 10 seconds after you leave the bank, grant these two permissions once from a computer. They survive app updates. The first also allows changing other system settings; the app only uses it to turn itself back on. The second tells it which app is open; the app only uses it to notice that you left the bank.
 
 ```bash
 adb shell pm grant com.feedexit android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.feedexit GET_USAGE_STATS allow
 ```
 
-On HyperOS the command only works with **USB debugging (Security settings)** turned on.
+On HyperOS the commands only work with **USB debugging (Security settings)** turned on.
 
 ## How it works
 
 An accessibility service receives screen changes from Instagram, YouTube, TikTok, Kwai, Brave and Chrome. If you choose bank apps, it is also told when they open, and turns itself off without reading the screen.
 
-- **Instagram:** it looks for the view `clips_viewer_view_pager`. On the Reels tab it taps the home tab, elsewhere it goes back. If the video shows who sent it (`sender_username_or_fullname`), it came from a chat and stays open while the switch in the app is on. For the Explore preview it looks for `peek_container`. With **Só conversas no Instagram** turned on, it taps `direct_tab` when another tab is open.
+- **Instagram:** it looks for the view `clips_viewer_view_pager`. On the Reels tab it taps the home tab, elsewhere it goes back. If the video shows who sent it (`sender_username_or_fullname`), it came from a chat and stays open while the switch in the app is on. For the Explore preview it looks for `peek_container`. With **Chats only** turned on, it taps `direct_tab` when another tab is open. In the feed it covers each `video_container` and, when you stop on one, swipes past it in the direction you were scrolling.
 - **YouTube:** it looks for the view `reel_recycler`.
 - **Brave and Chrome:** it reads the address bar and compares it with the patterns in `Enderecos.kt`.
 
 ## Limits
 
-- I tested it over USB on one phone, a POCO X7 Pro with Android 15: Shorts on YouTube and Brave, and a Reel opened by link on Instagram. Chrome, TikTok and Kwai are not tested.
-- Reels in the middle of the Instagram feed still show up.
+- I tested it over USB on one phone, a POCO X7 Pro with Android 15: Instagram, YouTube, Brave and Chrome. TikTok, Kwai and turning back on by itself after a bank are not tested.
+- Android does not let one app remove parts of another, so feed videos are covered and skipped, not deleted. A strip can show while you scroll and behind the tab bar. Videos inside a carousel are not covered.
 - You may see the short video for a moment before the app leaves it.
 - Instagram and YouTube can rename those views in an update. `adb shell dumpsys activity com.instagram.android` prints the current names.
 
@@ -149,14 +155,14 @@ You can turn USB debugging and **Install via USB** off now. The app does not nee
 ./gradlew :app:testDebugUnitTest
 ```
 
-The test checks which addresses count as short videos. To see each time the app acts, run `adb logcat -s FeedExit`.
+The tests check which addresses count as short videos and when a daily limit runs out. To see each time the app acts, run `adb logcat -s FeedExit`.
 
 ---
 
 ## FAQ
 
 **Can it send what is on my screen to someone?**
-The app has no internet permission. On the phone it keeps only your options, the bank apps you chose and the short-video time of the day. The system log gets the name of the app it left.
+The app has no internet permission. On the phone it keeps only your options, the bank apps you chose and today's time on each app with a limit. The system log gets the name of the app it left.
 
 **Does it change the Instagram app or touch my account?**
 No. It uses the same back action you would.

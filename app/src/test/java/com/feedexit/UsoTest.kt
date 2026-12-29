@@ -13,4 +13,13 @@ class UsoTest {
         assertEquals(true, acabou.em(11).cabeEm(5))
         assertEquals(false, Uso(10, 0).cabeEm(0))
     }
+
+    @Test
+    fun tempoSoAcabaComLimiteEscolhido() {
+        val quinzeMinutos = Uso(1, 15 * 60_000L)
+        assertEquals(true, acabouOTempo(15, quinzeMinutos))
+        assertEquals(false, acabouOTempo(15, Uso(1, 15 * 60_000L - 1)))
+        assertEquals(false, acabouOTempo(30, quinzeMinutos))
+        assertEquals(false, acabouOTempo(0, quinzeMinutos))
+    }
 }

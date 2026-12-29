@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="descricao_servico">Sai do Reels e do Shorts quando eles abrem. Age no Instagram, YouTube, TikTok, Kwai, Brave e Chrome. Nada do que aparece na tela sai do celular.</string>
+    <string name="ligado">Bloqueio ligado</string>
+    <string name="desligado">Bloqueio desligado</string>
+    <string name="explica_ligado">Reels, Shorts e vídeos do feed do Instagram estão bloqueados.</string>
+    <string name="explica_desligado">Na acessibilidade, entre em Apps baixados e ligue o Feed Exit. Já está ligado? Desligue e ligue de novo.</string>
+    <string name="abrir">Abrir acessibilidade</string>
+    <string name="so_conversas">Só conversas</string>
+    <string name="explica_so_conversas">Fecha Início, Explorar e perfil.</string>
+    <string name="conversas">Liberar vídeos das conversas</string>
+    <string name="explica_conversas">Abre os vídeos que mandam para você.</string>
+    <string name="limites">Limite por dia</string>
+    <string name="explica_limites">Vídeo curto continua bloqueado, mesmo com tempo sobrando.</string>
+    <string name="limite_instagram">As conversas não contam e continuam abertas quando o tempo acaba.</string>
+    <string name="limite_outros">Quando o tempo acaba, o app fecha até amanhã.</string>
+    <string name="tempo_acabou">Seu tempo de %1$s acabou por hoje.</string>
+    <string name="usado_hoje">%1$d de %2$d min hoje</string>
+    <string name="sem_limite">Sem limite</string>
+    <string name="minutos">%1$d min</string>
+    <string name="video_bloqueado">Vídeo bloqueado</string>
+    <string name="idioma">Idioma</string>
+    <string name="idioma_do_celular">Do celular</string>
+    <string name="bancos">Apps de banco</string>
+    <string name="explica_bancos">Alguns bancos não abrem com o Feed Exit ligado. Ele se desliga para estes.</string>
+    <string name="escolher">Escolher apps</string>
+    <string name="escolha_bancos">O Feed Exit se desliga quando você abre os marcados.</string>
+    <string name="pausar_e_abrir">Pausar e abrir %1$s</string>
+    <string name="voltar">Voltar</string>
+    <string name="pausado">Pausado para o banco</string>
+    <string name="explica_pausado">O Feed Exit está desligado. Religue quando sair do banco.</string>
+    <string name="religar">Religar</string>
+    <string name="canal_pausa">Pausa para o banco</string>
+    <string name="aviso_volta_sozinho">Ele se religa sozinho quando você sair do banco.</string>
+    <string name="aviso_religue">Toque para religar quando sair do banco.</string>
+    <string name="limite_do_app">%1$s por dia</string>
+    <string name="limite_so_conversas">Não precisa: Só conversas está ligado</string>
+    <string name="pausar">Pausar e abrir</string>
+</resources>
