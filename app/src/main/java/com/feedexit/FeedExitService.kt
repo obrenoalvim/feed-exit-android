@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 
 const val INSTAGRAM = "com.instagram.android"
 private const val YOUTUBE = "com.google.android.youtube"
+private const val SNAPCHAT = "com.snapchat.android"
 private const val ESPERA_ENTRE_SAIDAS_MS = 700L
 private const val INTERVALO_DO_RELOGIO_MS = 1_000L
 private const val INTERVALO_TELA_APAGADA_MS = 5_000L
@@ -26,6 +27,7 @@ private const val INTERVALO_DA_TAMPA_MS = 250L
 private const val INTERVALO_ROLANDO_MS = 16L
 private const val DURACAO_DO_PULO_MS = 250L
 private const val FREADA_MS = 80L
+private const val ESPERA_DO_INICIO_AUTOMATICO_MS = 20_000L
 
 var servico by mutableStateOf<FeedExitService?>(null)
     private set
@@ -44,6 +46,9 @@ class FeedExitService : AccessibilityService() {
     override fun onServiceConnected() {
         servico = this
         terminarPausa()
+        tirarAvisoDeParada()
+        agendarVigia()
+        relogio.postDelayed(::avisarInicioAutomatico, ESPERA_DO_INICIO_AUTOMATICO_MS)
         observarBancos()
         relogio.postDelayed({ conferir(rootInActiveWindow?.packageName?.toString()) }, INTERVALO_DO_RELOGIO_MS)
     }
@@ -72,13 +77,6 @@ class FeedExitService : AccessibilityService() {
         serviceInfo = serviceInfo.apply { packageNames = (APPS_DE_VIDEO + bancos).toTypedArray() }
     }
 
-    fun pausarParaBanco() {
-        if (pausadoParaBanco) return
-        comecarPausa()
-        disableSelf()
-        Log.i("FeedExit", "pausou para o banco")
-    }
-
     private fun conferirTela() {
         relogio.removeCallbacks(conferirDeNovo)
         if (!getSystemService(PowerManager::class.java).isInteractive) {
@@ -95,7 +93,7 @@ class FeedExitService : AccessibilityService() {
         val pacote = tela?.packageName?.toString()
         val conversas = tela?.let(::conversasFechadas)
         val miniatura = windows.firstOrNull { it.isInPictureInPictureMode }?.root
-        val limitado = pacote?.takeIf(::temLimite)?.takeIf { it != INSTAGRAM || conversas != null && !soConversas }
+        val limitado = pacote?.takeIf(::temLimite)?.takeIf { it != INSTAGRAM || !soConversas && (conversas != null || telaSemAbasForaDasConversas(tela)) }
             ?: miniatura?.packageName?.toString()?.takeIf(::temLimite)
         if (limitado != null) contarTempo(limitado) else vistoEm = null
         appVisto = limitado ?: appVisto?.takeIf { visto -> windows.any { it.root?.packageName?.toString() == visto } }
@@ -111,6 +109,7 @@ class FeedExitService : AccessibilityService() {
         val acabou = acabou(pacote)
         if (conversas != null && (soConversas || acabou) && conversas.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
         if (acabou && pacote != INSTAGRAM) return fecharPorTempo(pacote)
+        if (acabou && telaSemAbasForaDasConversas(tela)) return performGlobalAction(GLOBAL_ACTION_BACK)
         return saidaDoCurto(tela)?.invoke() == true
     }
 
@@ -181,7 +180,8 @@ class FeedExitService : AccessibilityService() {
                 tela.mostra("$INSTAGRAM:id/context_menu_options_list") -> voltar.takeIf { previaDeVideo() }
                 else -> null
             }
-            YOUTUBE -> voltar.takeIf { tela.mostra("$YOUTUBE:id/reel_recycler") }
+            YOUTUBE -> voltar.takeIf { tela.mostra("$YOUTUBE:id/reel_recycler") || tela.mostra("$YOUTUBE:id/reel_player_page_container") }
+            SNAPCHAT -> voltar.takeIf { tela.mostra("$SNAPCHAT:id/spotlight_container") }
             in NAVEGADORES -> voltar.takeIf { tela.abriuEnderecoCurto() }
             in APPS_SO_DE_CURTOS -> irParaInicio
             else -> null
@@ -206,8 +206,15 @@ class FeedExitService : AccessibilityService() {
     private fun conversasFechadas(tela: AccessibilityNodeInfo) =
         tela.takeIf { it.packageName?.toString() == INSTAGRAM }?.visivel("$INSTAGRAM:id/direct_tab")?.takeUnless { it.isSelected }
 
+    private fun telaSemAbasForaDasConversas(tela: AccessibilityNodeInfo) =
+        !tela.mostra("$INSTAGRAM:id/direct_tab") && !tela.mostra("$INSTAGRAM:id/direct_thread_header") &&
+            TELAS_FORA_DAS_CONVERSAS.any { tela.mostra("$INSTAGRAM:id/$it") }
+
     private fun videoDeConversaLiberado(tela: AccessibilityNodeInfo) =
-        liberarConversas && tela.mostra("$INSTAGRAM:id/sender_username_or_fullname")
+        liberarConversas && veioDeConversa(comentando(tela)) { tela.mostra("$INSTAGRAM:id/$it") }
+
+    private fun comentando(tela: AccessibilityNodeInfo) =
+        tela.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.viewIdResourceName == "$INSTAGRAM:id/$CAIXA_DE_COMENTARIO"
 
     private fun previaDeVideo() = windows
         .firstNotNullOfOrNull { it.root?.visivel("$INSTAGRAM:id/peek_container") }
@@ -224,9 +231,12 @@ class FeedExitService : AccessibilityService() {
     }
 
     companion object {
-        private val NAVEGADORES = setOf("com.brave.browser", "com.android.chrome")
-        private val APPS_SO_DE_CURTOS = setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.kwai.video")
+        private val NAVEGADORES = setOf("com.brave.browser", "com.android.chrome", "com.microsoft.emmx", "com.vivaldi.browser")
+        private val APPS_SO_DE_CURTOS =
+            setOf("com.zhiliaoapp.musically", "com.zhiliaoapp.musically.go", "com.ss.android.ugc.trill", "com.ss.android.ugc.aweme", "com.kwai.video")
+        private val TELAS_FORA_DAS_CONVERSAS =
+            listOf("profile_header_container", "profile_tabs_container", "row_feed_profile_header", "row_feed_view_group_buttons", "search_tab_bar_layout", "reel_viewer_root")
         val APPS_COM_LIMITE = listOf(INSTAGRAM, YOUTUBE) + NAVEGADORES
-        val APPS_DE_VIDEO = NAVEGADORES + APPS_SO_DE_CURTOS + INSTAGRAM + YOUTUBE
+        val APPS_DE_VIDEO = NAVEGADORES + APPS_SO_DE_CURTOS + INSTAGRAM + YOUTUBE + SNAPCHAT
     }
 }

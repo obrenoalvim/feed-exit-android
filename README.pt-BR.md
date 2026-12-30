@@ -33,10 +33,11 @@ O app não altera o Instagram nem o YouTube. Ele percebe que uma tela de vídeo 
 | Início, Explorar ou perfil do Instagram, com **Só conversas** ligado | Vai para as conversas |
 | Um vídeo no feed do Instagram | Cobre e, quando você para nele, rola até o próximo post |
 | Shorts no YouTube | Volta |
-| Instagram, YouTube, Brave ou Chrome depois do tempo escolhido em **Limite por dia** | Fecha o app até o dia seguinte. No Instagram, as conversas continuam abertas e não gastam tempo. Vídeo curto continua bloqueado mesmo com tempo sobrando |
+| Instagram, YouTube ou um navegador depois do tempo escolhido em **Limite por dia** | Fecha o app até o dia seguinte. No Instagram, as conversas continuam abertas e não gastam tempo. Vídeo curto continua bloqueado mesmo com tempo sobrando |
 | Um app de banco que você escolheu | Se desliga para o banco abrir |
-| Endereço de Shorts, Reels, TikTok ou Kwai no Brave ou no Chrome | Volta |
-| O app do TikTok ou do Kwai | Vai para a tela inicial do celular |
+| Endereço de Shorts, Reels, TikTok ou Kwai no Brave, Chrome, Edge ou Vivaldi | Volta |
+| O Spotlight do Snapchat | Volta |
+| O app do TikTok, TikTok Lite, Douyin ou Kwai | Vai para a tela inicial do celular |
 
 ## Instalar
 
@@ -72,13 +73,15 @@ O app vem em português e inglês e segue o idioma do celular. No Android 13 ou 
 
 ## Manter ligado
 
-Alguns celulares matam o serviço para poupar bateria ou quando você limpa os apps recentes. Em Xiaomi, Redmi e POCO com HyperOS, faça estas três coisas:
+Alguns celulares matam o serviço para poupar bateria ou quando você limpa os apps recentes. O app não aparece nos recentes, para não ser derrubado ao deslizar o cartão.
 
-1. **Início automático:** abra **Configurações > Apps > Feed Exit** e ligue **Início automático**.
-2. **Bateria:** na mesma tela, abra a economia de bateria e escolha **Sem restrições**.
-3. **Cadeado:** abra o app, vá para os apps recentes, segure o cartão do Feed Exit e toque no cadeado.
+Se faltar alguma permissão, a tela do app mostra a seção **Manter ligado**, com um atalho para cada uma:
 
-Em outras marcas, procure as configurações de bateria do app e tire as restrições.
+- **Início automático** (Xiaomi, Redmi e POCO): ache o Feed Exit na lista e ligue. **O HyperOS desliga esta opção toda vez que o app é atualizado**, e o app te avisa quando isso acontece. Com ela ligada, o Android religa o serviço sozinho; sem ela, ele fica parado até você desligar e ligar a chave.
+- **Bateria sem restrição:** toque e aceite.
+- **Notificações:** para avisar que o Início automático foi desligado ou que o serviço caiu. Com o Início automático desligado, o HyperOS também impede o aviso de queda.
+
+Com a permissão `WRITE_SECURE_SETTINGS`, explicada abaixo, ele se religa sozinho em vez de avisar.
 
 ## Se parar de funcionar
 
@@ -98,9 +101,9 @@ O Feed Exit precisa aparecer em `Bound services`. Se estiver em `Crashed service
 
 Se o serviço está em `Bound services` e o Reels ou o Shorts continua abrindo, o Instagram ou o YouTube mudou as telas. Abra uma issue com a versão do app.
 
-**O app do banco reclamou da acessibilidade?** Em **Apps de banco**, escolha o app. O Feed Exit se desliga quando ele abre e deixa uma notificação para você religar. Se o banco reclamar mesmo assim, abra pelo botão **Pausar e abrir**, que desliga antes.
+**O app do banco reclamou da acessibilidade?** Em **Apps de banco**, escolha o app. Quando ele abre, o Feed Exit desativa o próprio serviço de acessibilidade por inteiro: ele sai da lista do sistema e não lê nada até você sair do banco. Se o banco reclamar mesmo assim, abra pelo botão **Pausar e abrir**, que desativa antes. Se ainda reclamar, use o banco em um perfil separado, como o **Segundo espaço** do HyperOS.
 
-Para ele se religar sozinho uns 10 segundos depois de você sair do banco, dê estas duas permissões uma vez pelo computador. Elas continuam valendo quando o app atualiza. A primeira também permite mudar outras configurações do sistema; o app só a usa para se religar. A segunda mostra qual app está aberto; o app só a usa para perceber que você saiu do banco.
+Para ele se religar sozinho cerca de 1 minuto depois de você sair do banco, dê estas duas permissões uma vez pelo computador. Elas continuam valendo quando o app atualiza. A primeira também permite mudar outras configurações do sistema; o app só a usa para se religar. A segunda mostra qual app está aberto; o app só a usa para perceber que você saiu do banco.
 
 ```bash
 adb shell pm grant com.feedexit android.permission.WRITE_SECURE_SETTINGS
@@ -111,15 +114,15 @@ No HyperOS, os comandos só funcionam com **Depuração USB (configurações de 
 
 ## Como funciona
 
-Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Brave e Chrome. Se você escolher apps de banco, recebe também o aviso de que eles abriram e se desliga sem ler a tela.
+Um serviço de acessibilidade recebe as mudanças de tela do Instagram, YouTube, TikTok, Kwai, Snapchat, Brave, Chrome, Edge e Vivaldi. Se você escolher apps de banco, recebe também o aviso de que eles abriram e se desliga sem ler a tela.
 
 - **Instagram:** procura o elemento `clips_viewer_view_pager`. Na aba Reels, toca no Início; fora dela, volta. Se o vídeo mostra quem mandou (`sender_username_or_fullname`), ele veio de uma conversa e fica aberto enquanto a opção do app estiver ligada. Na prévia do Explorar, procura o `peek_container`. Com **Só conversas** ligado, toca em `direct_tab` quando outra aba está aberta. No feed, cobre cada `video_container` e, quando você para em um, desliza para depois dele no sentido em que você rolava.
 - **YouTube:** procura o elemento `reel_recycler`.
-- **Brave e Chrome:** lê a barra de endereço e compara com os padrões de `Enderecos.kt`.
+- **Navegadores:** lê a barra de endereço e compara com os padrões de `Enderecos.kt`.
 
 ## Limites
 
-- Testei por USB em um celular, um POCO X7 Pro com Android 15: Instagram, YouTube, Brave e Chrome. TikTok, Kwai e a volta sozinha depois do banco não foram testados.
+- Testei por USB em um celular, um POCO X7 Pro com Android 15: Instagram, YouTube, Brave e Chrome. TikTok, Kwai, Snapchat, Edge e Vivaldi não foram testados.
 - O Android não deixa um app remover partes de outro. Por isso os vídeos do feed são cobertos e pulados, não apagados. Uma faixa pode aparecer durante a rolagem e atrás da barra de abas. Vídeo dentro de carrossel não é coberto.
 - O vídeo curto pode aparecer por um instante antes de o app sair dele.
 - O Instagram e o YouTube podem trocar o nome desses elementos em uma atualização. O comando `adb shell dumpsys activity com.instagram.android` mostra os nomes atuais.

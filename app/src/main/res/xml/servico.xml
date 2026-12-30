@@ -7,4 +7,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/descricao_servico"
     android:notificationTimeout="100"
-    android:packageNames="com.instagram.android,com.google.android.youtube,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.kwai.video,com.brave.browser,com.android.chrome" />
+    android:packageNames="com.instagram.android,com.google.android.youtube,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.zhiliaoapp.musically.go,com.ss.android.ugc.aweme,com.kwai.video,com.snapchat.android,com.brave.browser,com.android.chrome,com.microsoft.emmx,com.vivaldi.browser" />

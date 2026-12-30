@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nome" translatable="false">Feed Exit</string>
-    <string name="descricao_servico">Leaves Reels and Shorts when they open. Works on Instagram, YouTube, TikTok, Kwai, Brave and Chrome. Nothing on your screen leaves the phone.</string>
+    <string name="descricao_servico">Leaves Reels and Shorts when they open. Works on Instagram, YouTube, TikTok, Kwai, Snapchat, Brave, Chrome, Edge and Vivaldi. Nothing on your screen leaves the phone.</string>
     <string name="ligado">Blocking is on</string>
     <string name="desligado">Blocking is off</string>
     <string name="explica_ligado">Reels, Shorts and videos in the Instagram feed are blocked.</string>
@@ -37,4 +37,18 @@
     <string name="limite_do_app">%1$s per day</string>
     <string name="limite_so_conversas">Not needed with Chats only on</string>
     <string name="pausar">Pause and open</string>
+    <string name="canal_parado">Blocking stopped</string>
+    <string name="parado">Blocking stopped</string>
+    <string name="aviso_parado">Your phone shut down Feed Exit. Tap to turn it back on.</string>
+    <string name="explica_parado">Your phone shut down Feed Exit. In accessibility, turn its switch off and on again.</string>
+    <string name="manter_ligado">Keep it on</string>
+    <string name="explica_manter_ligado">Without this, your phone may shut the blocking down.</string>
+    <string name="inicio_automatico">Autostart</string>
+    <string name="explica_inicio_automatico">Find Feed Exit in the list and turn it on.</string>
+    <string name="bateria">Unrestricted battery</string>
+    <string name="explica_bateria">Tap and accept.</string>
+    <string name="avisos">Notifications</string>
+    <string name="explica_avisos">To tell you if blocking stops.</string>
+    <string name="sem_inicio_automatico">Autostart is off</string>
+    <string name="aviso_inicio_automatico">Your phone may shut the blocking down. Tap to fix it.</string>
 </resources>

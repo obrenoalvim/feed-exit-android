@@ -75,7 +75,9 @@ class TelaPrincipal : ComponentActivity() {
     private var escolhidos by mutableStateOf(emptySet<String>())
     private var escolhendo by mutableStateOf(false)
     private var pausado by mutableStateOf(false)
-    private val pedirAviso = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private var caiu by mutableStateOf(false)
+    private var faltando by mutableStateOf(emptyList<Pendencia>())
+    private val pedirAviso = registerForActivityResult(ActivityResultContracts.RequestPermission()) { lerPendencias() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,7 +92,10 @@ class TelaPrincipal : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (pausadoParaBanco && !(podeVerApps && bancoAberto())) sairDaPausa()
         pausado = pausadoParaBanco
+        caiu = servicoCaiu
+        lerPendencias()
         lerLimites()
     }
 
@@ -104,7 +109,7 @@ class TelaPrincipal : ComponentActivity() {
     private fun abrirAcessibilidade() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 
     private fun pausarEAbrir(pacote: String) {
-        servico?.pausarParaBanco()
+        pausarParaBanco()
         pausado = pausadoParaBanco
         lifecycleScope.launch {
             withTimeoutOrNull(2_000) { while (servicoNaLista()) delay(100) }
@@ -126,6 +131,16 @@ class TelaPrincipal : ComponentActivity() {
         liberarConversas = ligado
     }
 
+    private fun lerPendencias() {
+        faltando = buildList {
+            if (inicioAutomaticoDesligado) add(Pendencia(R.string.inicio_automatico, R.string.explica_inicio_automatico) { startActivity(telaDeInicioAutomatico) })
+            if (!semRestricaoDeBateria) add(Pendencia(R.string.bateria, R.string.explica_bateria) { startActivity(pedidoDeBateria) })
+            if (!podeAvisar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Pendencia(R.string.avisos, R.string.explica_avisos) { pedirAviso.launch(Manifest.permission.POST_NOTIFICATIONS) })
+            }
+        }
+    }
+
     private fun lerLimites() {
         limites = FeedExitService.APPS_COM_LIMITE.mapNotNull { pacote ->
             nomeDoApp(pacote)?.let { LimiteDoApp(pacote, it, limiteDe(pacote), usoDeHoje(pacote)) }
@@ -140,6 +155,7 @@ class TelaPrincipal : ComponentActivity() {
                 verticalArrangement = Arrangement.spacedBy(32.dp),
             ) {
                 Estado(servico != null)
+                if (faltando.isNotEmpty()) Pendencias()
                 Limites()
                 Secao("Instagram") {
                     Opcao(R.string.so_conversas, R.string.explica_so_conversas, apenasConversas, ::mudarSoConversas)
@@ -157,6 +173,7 @@ class TelaPrincipal : ComponentActivity() {
         val (titulo, explicacao) = when {
             ligado -> R.string.ligado to R.string.explica_ligado
             pausado -> R.string.pausado to R.string.explica_pausado
+            caiu -> R.string.parado to R.string.explica_parado
             else -> R.string.desligado to R.string.explica_desligado
         }
         Surface(Modifier.fillMaxWidth(), RoundedCornerShape(28.dp), Marinho, Color.White) {
@@ -176,6 +193,14 @@ class TelaPrincipal : ComponentActivity() {
                     ) { Text(stringResource(if (podeReligar) R.string.religar else R.string.abrir)) }
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun Pendencias() = Secao(stringResource(R.string.manter_ligado), stringResource(R.string.explica_manter_ligado)) {
+        faltando.forEachIndexed { posicao, (titulo, explicacao, abrir) ->
+            if (posicao > 0) Divisor()
+            Linha(stringResource(titulo), stringResource(explicacao), Modifier.clickable(role = Role.Button, onClick = abrir))
         }
     }
 
@@ -245,6 +270,8 @@ class TelaPrincipal : ComponentActivity() {
         }
     }
 }
+
+private data class Pendencia(@StringRes val titulo: Int, @StringRes val explicacao: Int, val abrir: () -> Unit)
 
 private data class LimiteDoApp(val pacote: String, val nome: String, val limite: Int, val uso: Uso) {
     val minutosUsados get() = (uso.ms / 60_000).toInt()

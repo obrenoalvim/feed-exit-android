@@ -33,10 +33,11 @@ The app does not change Instagram or YouTube. It notices that a short-video scre
 | Home, Explore or a profile on Instagram, with **Chats only** turned on | Goes to your chats |
 | A video in the Instagram feed | Covers it and scrolls to the next post when you stop on it |
 | Shorts on YouTube | Goes back |
-| Instagram, YouTube, Brave or Chrome after the time you set under **Daily limit** | Closes the app until tomorrow. On Instagram your chats stay open and do not use up time. Short videos stay blocked even with time left |
+| Instagram, YouTube or a browser after the time you set under **Daily limit** | Closes the app until tomorrow. On Instagram your chats stay open and do not use up time. Short videos stay blocked even with time left |
 | A bank app you chose | Turns itself off so the bank can open |
-| A Shorts, Reels, TikTok or Kwai address in Brave or Chrome | Goes back |
-| The TikTok or Kwai app | Goes to the home screen |
+| A Shorts, Reels, TikTok or Kwai address in Brave, Chrome, Edge or Vivaldi | Goes back |
+| Spotlight on Snapchat | Goes back |
+| The TikTok, TikTok Lite, Douyin or Kwai app | Goes to the home screen |
 
 ## Install
 
@@ -72,13 +73,15 @@ The app comes in English and Portuguese and follows the phone. On Android 13 or 
 
 ## Keep it running
 
-Some phones kill the service to save battery or when you clear recent apps. On Xiaomi, Redmi and POCO phones with HyperOS, do these three things:
+Some phones kill the service to save battery or when you clear recent apps. The app stays out of the recent apps list, so swiping its card away cannot shut it down.
 
-1. **Autostart:** open **Settings > Apps > Feed Exit** and turn on **Autostart**.
-2. **Battery:** on the same screen, open the battery saver and choose **No restrictions**.
-3. **Lock:** open the app, go to recent apps, hold the Feed Exit card and tap the padlock.
+If a permission is missing, the app shows a **Keep it on** section with a shortcut to each one:
 
-On other brands, look for the battery settings of the app and remove the restrictions.
+- **Autostart** (Xiaomi, Redmi and POCO): find Feed Exit in the list and turn it on. **HyperOS turns this off every time the app is updated**, and the app tells you when that happens. With it on, Android restarts the service by itself; without it, the service stays down until you turn the switch off and on.
+- **Unrestricted battery:** tap and accept.
+- **Notifications:** to tell you that Autostart was turned off or that the service went down. With Autostart off, HyperOS also blocks the notice that the service went down.
+
+With the `WRITE_SECURE_SETTINGS` permission, explained below, it turns itself back on instead.
 
 ## If it stops working
 
@@ -98,9 +101,9 @@ Feed Exit should be listed in `Bound services`. If it is in `Crashed services`, 
 
 If the service is bound and Reels or Shorts still open, Instagram or YouTube changed its screens. Open an issue with the version of the app.
 
-**A bank app complains about accessibility?** Under **Bank apps**, choose the app. Feed Exit turns itself off when it opens and leaves a notification so you can turn it back on. If the bank still complains, open it with the **Pause and open** button, which turns the service off first.
+**A bank app complains about accessibility?** Under **Bank apps**, choose the app. When it opens, Feed Exit fully disables its own accessibility service: it leaves the system list and reads nothing until you leave the bank. If the bank still complains, open it with the **Pause and open** button, which disables the service first. If that is not enough, use the bank in a separate profile, such as **Second space** on HyperOS.
 
-To have it come back by itself about 10 seconds after you leave the bank, grant these two permissions once from a computer. They survive app updates. The first also allows changing other system settings; the app only uses it to turn itself back on. The second tells it which app is open; the app only uses it to notice that you left the bank.
+To have it come back by itself about 1 minute after you leave the bank, grant these two permissions once from a computer. They survive app updates. The first also allows changing other system settings; the app only uses it to turn itself back on. The second tells it which app is open; the app only uses it to notice that you left the bank.
 
 ```bash
 adb shell pm grant com.feedexit android.permission.WRITE_SECURE_SETTINGS
@@ -111,15 +114,15 @@ On HyperOS the commands only work with **USB debugging (Security settings)** tur
 
 ## How it works
 
-An accessibility service receives screen changes from Instagram, YouTube, TikTok, Kwai, Brave and Chrome. If you choose bank apps, it is also told when they open, and turns itself off without reading the screen.
+An accessibility service receives screen changes from Instagram, YouTube, TikTok, Kwai, Snapchat, Brave, Chrome, Edge and Vivaldi. If you choose bank apps, it is also told when they open, and turns itself off without reading the screen.
 
 - **Instagram:** it looks for the view `clips_viewer_view_pager`. On the Reels tab it taps the home tab, elsewhere it goes back. If the video shows who sent it (`sender_username_or_fullname`), it came from a chat and stays open while the switch in the app is on. For the Explore preview it looks for `peek_container`. With **Chats only** turned on, it taps `direct_tab` when another tab is open. In the feed it covers each `video_container` and, when you stop on one, swipes past it in the direction you were scrolling.
 - **YouTube:** it looks for the view `reel_recycler`.
-- **Brave and Chrome:** it reads the address bar and compares it with the patterns in `Enderecos.kt`.
+- **Browsers:** it reads the address bar and compares it with the patterns in `Enderecos.kt`.
 
 ## Limits
 
-- I tested it over USB on one phone, a POCO X7 Pro with Android 15: Instagram, YouTube, Brave and Chrome. TikTok, Kwai and turning back on by itself after a bank are not tested.
+- I tested it over USB on one phone, a POCO X7 Pro with Android 15: Instagram, YouTube, Brave and Chrome. TikTok, Kwai, Snapchat, Edge and Vivaldi are not tested.
 - Android does not let one app remove parts of another, so feed videos are covered and skipped, not deleted. A strip can show while you scroll and behind the tab bar. Videos inside a carousel are not covered.
 - You may see the short video for a moment before the app leaves it.
 - Instagram and YouTube can rename those views in an update. `adb shell dumpsys activity com.instagram.android` prints the current names.

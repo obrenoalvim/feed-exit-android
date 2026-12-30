@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="descricao_servico">Sai do Reels e do Shorts quando eles abrem. Age no Instagram, YouTube, TikTok, Kwai, Brave e Chrome. Nada do que aparece na tela sai do celular.</string>
+    <string name="descricao_servico">Sai do Reels e do Shorts quando eles abrem. Age no Instagram, YouTube, TikTok, Kwai, Snapchat, Brave, Chrome, Edge e Vivaldi. Nada do que aparece na tela sai do celular.</string>
     <string name="ligado">Bloqueio ligado</string>
     <string name="desligado">Bloqueio desligado</string>
     <string name="explica_ligado">Reels, Shorts e vídeos do feed do Instagram estão bloqueados.</string>
@@ -36,4 +36,18 @@
     <string name="limite_do_app">%1$s por dia</string>
     <string name="limite_so_conversas">Não precisa: Só conversas está ligado</string>
     <string name="pausar">Pausar e abrir</string>
+    <string name="canal_parado">Bloqueio parado</string>
+    <string name="parado">O bloqueio parou</string>
+    <string name="aviso_parado">O celular derrubou o Feed Exit. Toque para religar.</string>
+    <string name="explica_parado">O celular derrubou o Feed Exit. Na acessibilidade, desligue a chave dele e ligue de novo.</string>
+    <string name="manter_ligado">Manter ligado</string>
+    <string name="explica_manter_ligado">Sem isto, o celular pode derrubar o bloqueio.</string>
+    <string name="inicio_automatico">Início automático</string>
+    <string name="explica_inicio_automatico">Ache o Feed Exit na lista e ligue.</string>
+    <string name="bateria">Bateria sem restrição</string>
+    <string name="explica_bateria">Toque e aceite.</string>
+    <string name="avisos">Notificações</string>
+    <string name="explica_avisos">Para avisar se o bloqueio parar.</string>
+    <string name="sem_inicio_automatico">Início automático desligado</string>
+    <string name="aviso_inicio_automatico">O celular pode derrubar o bloqueio. Toque para resolver.</string>
 </resources>
