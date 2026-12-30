@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 - A "Keep it on" section that shows which permissions are missing, including Autostart on Xiaomi phones, which HyperOS resets on every update. The app also sends a notification when that happens.
 - A check every 15 minutes: if the phone killed the service, the app turns it back on when it has the permission, or tells you.
