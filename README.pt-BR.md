@@ -16,6 +16,8 @@ Um app Android para Instagram, YouTube, Brave e Chrome, sem permissão de intern
 
 [O que faz](#o-que-faz) · [Instalar](#instalar) · [Manter ligado](#manter-ligado) · [Se parar](#se-parar-de-funcionar) · [Como funciona](#como-funciona) · [Limites](#limites) · [Perguntas frequentes](#perguntas-frequentes)
 
+<img src=".github/social-preview.png" alt="feed-exit-android: Reels and Shorts close the moment they open." width="860">
+
 </div>
 
 ---

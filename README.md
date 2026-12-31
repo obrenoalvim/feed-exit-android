@@ -16,6 +16,8 @@ An Android app for Instagram, YouTube, Brave and Chrome, with no internet permis
 
 [What it does](#what-it-does) · [Install](#install) · [Keep it running](#keep-it-running) · [If it stops](#if-it-stops-working) · [How it works](#how-it-works) · [Limits](#limits) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="feed-exit-android: Reels and Shorts close the moment they open." width="860">
+
 </div>
 
 ---
